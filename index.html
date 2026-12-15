@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aditya Sharma — MBBS Student, Content Creator &amp; Creative</title>
+  <meta
+    name="description"
+    content="Personal website of Aditya Sharma (Aadii) — third-year MBBS student at ASMC Kanpur Dehat, content creator, author of The Velvet Control, and creator of Medico Coded."
+  />
+  <meta property="og:title" content="Aditya Sharma — Personal Portfolio &amp; MBBS Resources" />
+  <meta
+    property="og:description"
+    content="Personal portfolio of Aditya Sharma — medicine, content creation, Medico Coded, The Velvet Control, and complete MBBS educational resources."
+  />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0B0B0D" />
+
+  <!-- Actual Brand Typography: Bricolage Grotesque, Instrument Serif, Instrument Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./styles.css" />
+
+  <script>
+    // Progressive enhancement flag so content remains accessible if JS fails
+    document.documentElement.classList.add('js-enabled');
+  </script>
+</head>
+<body>
+  <!-- Subtle Editorial Grain Overlay -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Custom Precision Cursor (Pointer-fine devices) -->
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true">
+    <span class="cursor-label" id="cursor-label"></span>
+  </div>
+
+  <!-- Minimal Curtain Preloader -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <div class="preloader-top">
+        <span class="preloader-brand">ADITYA SHARMA</span>
+        <span class="preloader-loc">Bareilly &mdash; Kanpur Dehat</span>
+      </div>
+      <div class="preloader-bottom">
+        <div class="preloader-bar-wrap">
+          <div class="preloader-bar" id="preloader-bar"></div>
+        </div>
+        <span class="preloader-count" id="preloader-count">00%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Floating Navigation -->
+  <header class="site-header" id="site-header">
+    <a href="#home" class="brand-mark" aria-label="Aditya Sharma Home">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-text">ADITYA SHARMA</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <a href="#home" class="nav-link" data-nav="home">Home</a>
+      <a href="#about" class="nav-link" data-nav="about">About</a>
+      <a href="#education" class="nav-link" data-nav="education">Education</a>
+      <a href="#work" class="nav-link" data-nav="work">Work</a>
+      <a href="#medico-coded" class="nav-link" data-nav="medico-coded">Medico Coded</a>
+      <a href="#resources" class="nav-link nav-link--accent" data-nav="resources">Resources</a>
+      <a href="#connect" class="nav-link" data-nav="connect">Connect</a>
+    </nav>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      id="menu-toggle"
+      aria-expanded="false"
+      aria-controls="mobile-drawer"
+      aria-label="Open navigation menu"
+    >
+      <span class="menu-toggle-label">Menu</span>
+      <span class="menu-toggle-lines" aria-hidden="true">
+        <span></span>
+        <span></span>
+      </span>
+    </button>
+  </header>
+
+  <!-- Mobile Fullscreen Editorial Drawer -->
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <div class="mobile-drawer-inner">
+      <p class="mobile-drawer-eyebrow">Navigation</p>
+      <nav class="mobile-nav" aria-label="Mobile navigation">
+        <a href="#home" class="mobile-nav-link"><span>01</span> Home</a>
+        <a href="#about" class="mobile-nav-link"><span>02</span> About</a>
+        <a href="#education" class="mobile-nav-link"><span>03</span> Education</a>
+        <a href="#work" class="mobile-nav-link"><span>04</span> Work</a>
+        <a href="#medico-coded" class="mobile-nav-link"><span>05</span> Medico Coded</a>
+        <a href="#resources" class="mobile-nav-link mobile-nav-link--accent"><span>06</span> MBBS Resources</a>
+        <a href="#the-velvet-control" class="mobile-nav-link"><span>07</span> The Velvet Control</a>
+        <a href="#connect" class="mobile-nav-link"><span>08</span> Connect</a>
+      </nav>
+      <div class="mobile-drawer-footer">
+        <a href="https://www.youtube.com/@aadiixt" target="_blank" rel="noopener noreferrer">YouTube</a>
+        <a href="https://www.instagram.com/aadiixt/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-content">
+    <!-- =========================================================
+         SECTION A — HOME (Dark Environment #0B0B0D)
+         ========================================================= -->
+    <section id="home" class="section-hero theme-dark" data-section="home">
+      <!-- Interactive 3D WebGL Canvas -->
+      <div class="hero-webgl-wrap" aria-hidden="true">
+        <canvas id="hero-webgl"></canvas>
+      </div>
+
+      <!-- Dual-Lens Optical Schematic Layer (Pointer-reactive) -->
+      <div class="hero-lens-grid" id="hero-lens-grid" aria-hidden="true">
+        <div class="lens-layer lens-layer--systems">
+          <svg class="lens-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+            <g stroke="currentColor" stroke-width="0.7" fill="none" opacity="0.24">
+              <circle cx="600" cy="350" r="190" stroke-dasharray="4 6" />
+              <circle cx="600" cy="350" r="285" />
+              <line x1="80" y1="350" x2="1120" y2="350" stroke-dasharray="2 8" />
+              <line x1="600" y1="40" x2="600" y2="660" stroke-dasharray="2 8" />
+              <path d="M180 180 L310 180 L345 215 L440 215" />
+              <path d="M1020 520 L880 520 L840 480 L760 480" />
+            </g>
+          </svg>
+        </div>
+        <div class="lens-layer lens-layer--cinema">
+          <svg class="lens-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+            <g stroke="#FB4C1E" stroke-width="0.8" fill="none" opacity="0.34">
+              <rect x="110" y="90" width="980" height="520" rx="2" stroke-dasharray="10 6" />
+              <line x1="110" y1="263" x2="1090" y2="263" opacity="0.3" />
+              <line x1="110" y1="436" x2="1090" y2="436" opacity="0.3" />
+              <line x1="436" y1="90" x2="436" y2="610" opacity="0.3" />
+              <line x1="763" y1="90" x2="763" y2="610" opacity="0.3" />
+              <circle cx="600" cy="350" r="82" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="hero-container">
+        <div class="hero-meta-row">
+          <div class="hero-identity-pill">
+            <span>Aadii</span>
+            <span class="sep">/</span>
+            <span>Bareilly &rarr; Kanpur Dehat</span>
+          </div>
+
+          <!-- Dual-Lens Interactive Mode Toggle (Inspired by Seeing Double's interactive dual-layer switch) -->
+          <div class="lens-switcher" role="group" aria-label="Interactive hero visual lens">
+            <button
+              type="button"
+              class="lens-btn is-active"
+              data-lens="systems"
+              aria-pressed="true"
+            >
+              <span class="lens-dot"></span> Systems
+            </button>
+            <button
+              type="button"
+              class="lens-btn"
+              data-lens="cinema"
+              aria-pressed="false"
+            >
+              <span class="lens-dot"></span> Cinema
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-title-block">
+          <p class="hero-role-line">
+            <span class="serif-italic">Third-year MBBS student</span>, content creator &amp; creative individual
+          </p>
+          <h1 class="hero-display" aria-label="Aditya Sharma">
+            <span class="word-mask"><span class="word-inner">ADITYA</span></span>
+            <span class="word-mask"><span class="word-inner word-inner--accent">SHARMA</span></span>
+          </h1>
+        </div>
+
+        <div class="hero-bottom-row">
+          <div class="hero-coords">
+            <span class="meta-label">Institution</span>
+            <span class="meta-value">Autonomous State Medical College, Kanpur Dehat</span>
+          </div>
+
+          <div class="hero-actions">
+            <a href="#resources" class="btn-primary" data-cursor="OPEN">
+              <span>MBBS Resources</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <a href="#about" class="btn-ghost" data-cursor="READ">
+              <span>Read Story</span>
+            </a>
+          </div>
+
+          <div class="scroll-cue" aria-hidden="true">
+            <span class="scroll-cue-text">Scroll</span>
+            <span class="scroll-cue-line"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION B — ABOUT ME (Cream Environment #FFF8EA)
+         ========================================================= -->
+    <section id="about" class="section-about theme-cream" data-section="about">
+      <div class="container">
+        <div class="section-header-grid reveal-up">
+          <div class="section-index">
+            <span class="index-num">01</span>
+            <span class="index-title">About Me</span>
+          </div>
+          <h2 class="editorial-heading">
+            Between analytical precision and
+            <em class="serif-italic">creative experimentation.</em>
+          </h2>
+        </div>
+
+        <div class="about-asymmetric-grid">
+          <!-- Left Column: Portrait Placeholder + Fact Sheet -->
+          <aside class="about-portrait-col">
+            <figure class="portrait-frame reveal-image" data-cursor="PORTRAIT">
+              <div class="portrait-media-slot" id="about-portrait-slot">
+                <!-- Replaced automatically via config.js when portraitImageUrl is set -->
+                <div class="portrait-placeholder">
+                  <div class="placeholder-crosshair" aria-hidden="true"></div>
+                  <span class="placeholder-tag">Portrait Frame</span>
+                  <p class="placeholder-note">
+                    Add your actual portrait photograph in <code>config.js</code>
+                    (<code>profile.portraitImageUrl</code>).
+                  </p>
+                </div>
+              </div>
+              <figcaption class="portrait-caption">
+                <span>Aditya Sharma (Aadii)</span>
+                <span>Bareilly, Uttar Pradesh</span>
+              </figcaption>
+            </figure>
+
+            <dl class="identity-ledger reveal-up">
+              <div class="ledger-row">
+                <dt>Name</dt>
+                <dd>Aditya Sharma</dd>
+              </div>
+              <div class="ledger-row">
+                <dt>Known as</dt>
+                <dd>Aadii</dd>
+              </div>
+              <div class="ledger-row">
+                <dt>Hometown</dt>
+                <dd>Bareilly, Uttar Pradesh, India</dd>
+              </div>
+              <div class="ledger-row">
+                <dt>Institution</dt>
+                <dd>ASMC Kanpur Dehat (Third-year MBBS)</dd>
+              </div>
+              <div class="ledger-row">
+                <dt>Focus</dt>
+                <dd>Medical student &amp; content creator</dd>
+              </div>
+            </dl>
+          </aside>
+
+          <!-- Right Column: Narrative Story + Strengths & Interests -->
+          <div class="about-story-col">
+            <div class="story-prose reveal-up">
+              <p class="story-lead">
+                I come from a middle-class family in Bareilly, Uttar Pradesh. During my early years,
+                my curiosity leaned heavily towards electronics and technology&mdash;understanding how
+                circuits, systems, and machines worked.
+              </p>
+              <p>
+                Due to certain circumstances, my academic path shifted towards biology and NEET preparation.
+                During my drop year, I prepared intensively for approximately four months and secured a
+                government medical college seat. Today, I am pursuing my MBBS at Autonomous State Medical
+                College, Kanpur Dehat.
+              </p>
+              <p>
+                However, I never wanted to limit myself to medicine alone. Alongside medical school, I began
+                exploring content creation, video production, writing books, and building educational tools.
+                I enjoy creating things from scratch, experimenting with ideas, and continuously learning new
+                skills.
+              </p>
+            </div>
+
+            <blockquote class="editorial-quote reveal-up">
+              <p>
+                &ldquo;When you genuinely want something,
+                <span class="quote-accent">God can make a way for you.&rdquo;</span>
+              </p>
+            </blockquote>
+
+            <div class="dimensions-grid reveal-up">
+              <div class="dimension-block">
+                <h3 class="dimension-heading">Core Strengths</h3>
+                <ul class="clean-editorial-list">
+                  <li>Public speaking</li>
+                  <li>Guiding students</li>
+                  <li>Explaining difficult concepts</li>
+                  <li>Simplifying pharmacology for medical students</li>
+                </ul>
+              </div>
+
+              <div class="dimension-block">
+                <h3 class="dimension-heading">Interests &amp; Pursuits</h3>
+                <ul class="tag-cloud" aria-label="Interests">
+                  <li>Technology &amp; electronics</li>
+                  <li>Cinematography &amp; filmmaking</li>
+                  <li>Video creation &amp; editing</li>
+                  <li>Volleyball</li>
+                  <li>Travelling &amp; trekking</li>
+                  <li>Creative experimentation</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="temperament-strip reveal-up">
+              <span class="temperament-label">Approach</span>
+              <p>
+                Analytical, ambitious, selective about where I invest my time, and committed to steady,
+                continuous growth.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION C — EDUCATION (Dark Environment #0B0B0D)
+         ========================================================= -->
+    <section id="education" class="section-education theme-dark" data-section="education">
+      <div class="container">
+        <div class="section-header-grid reveal-up">
+          <div class="section-index">
+            <span class="index-num">02</span>
+            <span class="index-title">Education</span>
+          </div>
+          <h2 class="editorial-heading">
+            An academic turn from <em class="serif-italic">electronics</em> to medicine.
+          </h2>
+        </div>
+
+        <div class="trajectory-wrap" id="trajectory-wrap">
+          <div class="trajectory-track" aria-hidden="true">
+            <div class="trajectory-fill" id="trajectory-fill"></div>
+          </div>
+
+          <ol class="trajectory-list">
+            <li class="trajectory-item reveal-up">
+              <div class="trajectory-step">Phase 01</div>
+              <div class="trajectory-body">
+                <h3>Schooling in Bareilly</h3>
+                <p>
+                  Completed schooling in my hometown of Bareilly, Uttar Pradesh, alongside an early
+                  interest in electronics and technology before shifting direction towards biology.
+                </p>
+              </div>
+            </li>
+
+            <li class="trajectory-item reveal-up">
+              <div class="trajectory-step">Phase 02</div>
+              <div class="trajectory-body">
+                <h3>NEET Preparation &amp; Drop Year</h3>
+                <p>
+                  Committed to an intensive preparation phase of approximately four months during my drop
+                  year, focusing strictly on core understanding and consistency.
+                </p>
+              </div>
+            </li>
+
+            <li class="trajectory-item reveal-up">
+              <div class="trajectory-step">Phase 03</div>
+              <div class="trajectory-body">
+                <h3>Government Medical College Admission</h3>
+                <p>
+                  Secured admission to a government medical college, transitioning into formal medical
+                  training.
+                </p>
+              </div>
+            </li>
+
+            <li class="trajectory-item trajectory-item--current reveal-up">
+              <div class="trajectory-step">Current &mdash; Third Year</div>
+              <div class="trajectory-body">
+                <h3>MBBS at ASMC Kanpur Dehat</h3>
+                <p>
+                  Currently pursuing my MBBS in the third year at Autonomous State Medical College,
+                  Kanpur Dehat, while building Medico Coded and creating content for fellow students.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION D — CONTENT CREATION / WORK (Cream #FFF8EA)
+         ========================================================= -->
+    <section id="work" class="section-work theme-cream" data-section="work">
+      <div class="container">
+        <div class="work-top-split reveal-up">
+          <div>
+            <div class="section-index">
+              <span class="index-num">03</span>
+              <span class="index-title">Content Creation</span>
+            </div>
+            <h2 class="editorial-heading">
+              Visual storytelling &amp; guidance for <em class="serif-italic">MBBS</em> &amp; NEET.
+            </h2>
+          </div>
+
+          <div class="work-summary-col">
+            <p class="work-lead">
+              My content is primarily created for MBBS students, with occasional videos for NEET aspirants.
+              Alongside independent creation, I have worked on brand collaborations.
+            </p>
+            <div class="milestone-pair">
+              <a
+                href="https://www.youtube.com/@aadiixt"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="milestone-stat"
+                data-cursor="YOUTUBE"
+              >
+                <span class="stat-num">3,000+</span>
+                <span class="stat-label">YouTube Subscribers &rarr;</span>
+              </a>
+              <a
+                href="https://www.instagram.com/aadiixt/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="milestone-stat"
+                data-cursor="INSTAGRAM"
+              >
+                <span class="stat-num">5,000+</span>
+                <span class="stat-label">Instagram Followers &rarr;</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modular Editorial Gallery (Configured via config.js; supports live YouTube embeds or custom thumbnails) -->
+        <div class="work-gallery" id="work-gallery" aria-label="Content creation showcase"></div>
+
+        <div class="work-channel-bar reveal-up">
+          <span>Watch full videos &amp; reels directly on:</span>
+          <div class="channel-links">
+            <a href="https://www.youtube.com/@aadiixt" target="_blank" rel="noopener noreferrer" class="underline-link">
+              YouTube (@aadiixt)
+            </a>
+            <a href="https://www.instagram.com/aadiixt/" target="_blank" rel="noopener noreferrer" class="underline-link">
+              Instagram (@aadiixt)
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION E — MEDICO CODED (Dark Environment #0B0B0D)
+         ========================================================= -->
+    <section id="medico-coded" class="section-medico theme-dark" data-section="medico-coded">
+      <div class="container">
+        <div class="medico-layout">
+          <div class="medico-intro-col reveal-up">
+            <div class="section-index">
+              <span class="index-num">04</span>
+              <span class="index-title">Educational Project</span>
+            </div>
+
+            <div class="medico-wordmark">
+              <span class="medico-badge">Project by Aditya Sharma</span>
+              <h2 class="medico-title">MEDICO <span class="serif-italic">Coded</span></h2>
+            </div>
+
+            <p class="medico-lead">
+              Medico Coded is my dedicated educational project for MBBS students, built to make medical
+              education easier to navigate through accessible resources and simplified teaching.
+            </p>
+
+            <p class="medico-body">
+              My current focus is teaching <strong>pharmacology</strong> on YouTube and providing
+              accompanying structured notes&mdash;breaking down dense mechanisms and drug classifications
+              into clear, usable explanations.
+            </p>
+
+            <div class="medico-cta-row">
+              <a href="https://www.youtube.com/@aadiixt" target="_blank" rel="noopener noreferrer" class="btn-primary" data-cursor="WATCH">
+                <span>Pharmacology on YouTube</span>
+              </a>
+              <a href="#resources" class="btn-ghost-light" data-cursor="EXPLORE">
+                <span>Open Resource Library</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="medico-pillars-col">
+            <div class="medico-diagram reveal-up" aria-hidden="true">
+              <svg viewBox="0 0 420 120" class="medico-svg-wave">
+                <path
+                  d="M0 60 L90 60 L110 22 L130 98 L152 38 L172 60 L420 60"
+                  fill="none"
+                  stroke="#FB4C1E"
+                  stroke-width="2"
+                />
+                <circle cx="110" cy="22" r="4" fill="#FFF8EA" />
+                <circle cx="130" cy="98" r="4" fill="#FB4C1E" />
+              </svg>
+            </div>
+
+            <div class="medico-pillars-grid">
+              <a href="https://www.youtube.com/@aadiixt" target="_blank" rel="noopener noreferrer" class="pillar-item reveal-up" data-cursor="OPEN">
+                <span class="pillar-num">01</span>
+                <h3>Pharmacology Teaching</h3>
+                <p>Concept-first YouTube lectures simplifying core pharmacology for MBBS students.</p>
+                <span class="pillar-arrow">&rarr; Watch on YouTube</span>
+              </a>
+
+              <a href="https://peerseek.io/medico_coded/products/30lfxf/free-pharmacology-books-for-medical-students" target="_blank" rel="noopener noreferrer" class="pillar-item reveal-up" data-cursor="OPEN">
+                <span class="pillar-num">02</span>
+                <h3>Pharmacology Notes &amp; Texts</h3>
+                <p>Accompanying notes and curated pharmacology references accessible online.</p>
+                <span class="pillar-arrow">&rarr; Access Pharmacology</span>
+              </a>
+
+              <a href="#resources" class="pillar-item reveal-up" data-filter-jump="free-books" data-cursor="FILTER">
+                <span class="pillar-num">03</span>
+                <h3>Free MBBS Books</h3>
+                <p>Eight subject-wise collections from Anatomy to ENT available at no cost.</p>
+                <span class="pillar-arrow">&rarr; Browse 8 Subjects</span>
+              </a>
+
+              <a href="#resources" class="pillar-item reveal-up" data-filter-jump="premium-lectures" data-cursor="FILTER">
+                <span class="pillar-num">04</span>
+                <h3>Coaching Materials &amp; Topics</h3>
+                <p>First, Second, and Third Year MBBS lecture collections plus high-yield topics.</p>
+                <span class="pillar-arrow">&rarr; View Collections</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION F — COMPLETE MBBS RESOURCE DIRECTORY
+         (Soft Peach #FFF0E1 & Sand Beige #E8DCC5)
+         ========================================================= -->
+    <section id="resources" class="section-resources theme-peach" data-section="resources">
+      <div class="container">
+        <div class="resources-header reveal-up">
+          <div class="resources-title-group">
+            <div class="section-index">
+              <span class="index-num">05</span>
+              <span class="index-title">Complete Directory</span>
+            </div>
+            <h2 class="editorial-heading">
+              MBBS <em class="serif-italic">Resources</em>
+            </h2>
+            <p class="resources-subtitle">
+              All twelve educational collections in one structured library&mdash;free subject PDFs,
+              year-wise coaching lectures, and important MBBS topics.
+            </p>
+          </div>
+
+          <div class="resources-counter-box" aria-live="polite">
+            <span class="counter-big" id="resource-count">12</span>
+            <span class="counter-caption">Active Destinations</span>
+          </div>
+        </div>
+
+        <!-- Resource Explorer Controls -->
+        <div class="explorer-toolbar reveal-up">
+          <div class="filter-pills" role="tablist" aria-label="Filter MBBS resources by category">
+            <button type="button" class="filter-pill is-active" data-category="all" role="tab" aria-selected="true">
+              All <span class="pill-count">12</span>
+            </button>
+            <button type="button" class="filter-pill" data-category="free-books" role="tab" aria-selected="false">
+              Free MBBS Book PDFs <span class="pill-count">8</span>
+            </button>
+            <button type="button" class="filter-pill" data-category="premium-lectures" role="tab" aria-selected="false">
+              Premium Coaching Lectures <span class="pill-count">3</span>
+            </button>
+            <button type="button" class="filter-pill" data-category="important-topics" role="tab" aria-selected="false">
+              Important Topics <span class="pill-count">1</span>
+            </button>
+          </div>
+
+          <div class="explorer-search-wrap">
+            <label for="resource-search" class="sr-only">Search MBBS resources</label>
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <input
+              type="search"
+              id="resource-search"
+              class="explorer-search"
+              placeholder="Search subject, year, or topic..."
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <!-- Dynamic Categorized Resource Directory (Rendered from config.js) -->
+        <div id="resource-directory-container" class="resource-directory-container"></div>
+
+        <div id="resource-empty-state" class="resource-empty-state" hidden>
+          <p>No resources match your current filter or search query.</p>
+          <button type="button" id="reset-resources-btn" class="btn-secondary">Reset Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION G — THE VELVET CONTROL (Dark Environment #0B0B0D)
+         ========================================================= -->
+    <section id="the-velvet-control" class="section-book theme-dark" data-section="book">
+      <div class="container">
+        <div class="book-showcase-grid">
+          <!-- Interactive 3D Tilt Book Presentation -->
+          <div class="book-stage reveal-up">
+            <div class="book-3d-wrapper" id="book-3d-wrapper" data-cursor="INSPECT">
+              <div class="book-object" id="book-object">
+                <div class="book-spine" aria-hidden="true">
+                  <span>THE VELVET CONTROL</span>
+                  <span>ADITYA SHARMA</span>
+                </div>
+                <div class="book-front" id="book-cover-slot">
+                  <!-- Replaced automatically via config.js when book.coverImageUrl is provided -->
+                  <div class="book-cover-fallback">
+                    <span class="book-cover-top">ADITYA SHARMA</span>
+                    <div class="book-cover-emblem" aria-hidden="true"></div>
+                    <div class="book-cover-title-wrap">
+                      <span class="book-cover-the">THE</span>
+                      <h3 class="book-cover-main">VELVET<br />CONTROL</h3>
+                    </div>
+                    <span class="book-cover-slot-hint">Cover image configurable in config.js</span>
+                  </div>
+                </div>
+                <div class="book-pages-edge" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Editorial Book Details -->
+          <div class="book-info-col reveal-up">
+            <div class="section-index">
+              <span class="index-num">06</span>
+              <span class="index-title">Publication</span>
+            </div>
+
+            <h2 class="book-heading">
+              The Velvet <em class="serif-italic">Control</em>
+            </h2>
+
+            <p class="book-meta-line">Written by Aditya Sharma</p>
+
+            <p class="book-description">
+              A book written outside the medical curriculum&mdash;distributed independently through my
+              own dedicated link rather than public storefronts.
+            </p>
+
+            <div class="book-action-area">
+              <a
+                href="#connect"
+                id="book-cta-btn"
+                class="btn-primary"
+                data-cursor="OPEN"
+              >
+                <span id="book-cta-label">Access Book Link</span>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 12L12 4M12 4H6M12 4V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+              <p class="book-note" id="book-status-note">
+                Destination URL is ready to be configured in <code>config.js</code>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION H — CONNECT (Cream Environment #FFF8EA)
+         ========================================================= -->
+    <section id="connect" class="section-connect theme-cream" data-section="connect">
+      <div class="container">
+        <div class="connect-grid">
+          <div class="connect-left reveal-up">
+            <div class="section-index">
+              <span class="index-num">07</span>
+              <span class="index-title">Connect</span>
+            </div>
+
+            <h2 class="editorial-heading">
+              Collaborations, conversations &amp; <em class="serif-italic">enquiries.</em>
+            </h2>
+
+            <p class="connect-intro">
+              Open to thoughtful brand collaborations, creative discussions, and student queries through
+              the channels below.
+            </p>
+
+            <div class="connect-channels">
+              <a
+                href="https://www.instagram.com/aadiixt/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="channel-row"
+                data-cursor="OPEN"
+              >
+                <span class="channel-name">Instagram</span>
+                <span class="channel-handle">@aadiixt &nearr;</span>
+              </a>
+
+              <a
+                href="https://www.youtube.com/@aadiixt"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="channel-row"
+                data-cursor="OPEN"
+              >
+                <span class="channel-name">YouTube</span>
+                <span class="channel-handle">@aadiixt &nearr;</span>
+              </a>
+
+              <div class="channel-row channel-row--email" id="email-row">
+                <span class="channel-name">Direct Email</span>
+                <span class="channel-handle" id="email-display">Configure email in config.js</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Editorial Brand Collaboration Enquiry Slip -->
+          <div class="connect-slip-wrap reveal-up">
+            <form class="collab-slip" id="collab-form" novalidate>
+              <div class="slip-header">
+                <span class="slip-title">Brand Collaboration Enquiry</span>
+                <span class="slip-ref">Aditya Sharma</span>
+              </div>
+
+              <div class="slip-field">
+                <label for="collab-name">Your Name</label>
+                <input type="text" id="collab-name" name="name" placeholder="Name or representative" required />
+              </div>
+
+              <div class="slip-field">
+                <label for="collab-org">Brand / Organisation</label>
+                <input type="text" id="collab-org" name="organisation" placeholder="Organisation name" required />
+              </div>
+
+              <div class="slip-field">
+                <label for="collab-reply">Your Contact Email</label>
+                <input type="email" id="collab-reply" name="replyEmail" placeholder="name@organisation.com" required />
+              </div>
+
+              <div class="slip-field">
+                <label for="collab-brief">Enquiry Details</label>
+                <textarea
+                  id="collab-brief"
+                  name="brief"
+                  rows="3"
+                  placeholder="Share collaboration scope or timeline"
+                  required
+                ></textarea>
+              </div>
+
+              <button type="submit" class="btn-primary slip-submit" data-cursor="SEND">
+                <span>Prepare Enquiry</span>
+              </button>
+
+              <div class="slip-feedback" id="slip-feedback" role="status" aria-live="polite" hidden></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       FOOTER (Dark Environment #0B0B0D)
+       ========================================================= -->
+  <footer class="site-footer theme-dark">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand-block">
+          <p class="footer-name">ADITYA SHARMA</p>
+          <p class="footer-meta">Bareilly &middot; ASMC Kanpur Dehat</p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="#home">Home</a>
+          <a href="#about">About</a>
+          <a href="#education">Education</a>
+          <a href="#work">Work</a>
+          <a href="#medico-coded">Medico Coded</a>
+          <a href="#resources">Resources</a>
+          <a href="#the-velvet-control">The Velvet Control</a>
+          <a href="#connect">Connect</a>
+        </nav>
+
+        <div class="footer-socials">
+          <a href="https://www.youtube.com/@aadiixt" target="_blank" rel="noopener noreferrer">YouTube</a>
+          <a href="https://www.instagram.com/aadiixt/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; <span id="copyright-year">2026</span> Aditya Sharma. All rights reserved.</p>
+        <a href="#home" class="back-to-top">Back to top &uarr;</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Book Configuration Modal (Shown cleanly only if book.distributionUrl is empty) -->
+  <div class="editorial-modal" id="book-modal" role="dialog" aria-modal="true" aria-labelledby="book-modal-title" hidden>
+    <div class="editorial-modal-backdrop" id="book-modal-backdrop"></div>
+    <div class="editorial-modal-card">
+      <button type="button" class="modal-close" id="book-modal-close" aria-label="Close modal">&times;</button>
+      <p class="modal-eyebrow">The Velvet Control</p>
+      <h3 id="book-modal-title">Distribution Link Configuration</h3>
+      <p>
+        The distribution URL for <strong>The Velvet Control</strong> is not set yet. Open
+        <code>config.js</code> and add your private link to <code>book.distributionUrl</code> so this
+        button routes directly to your book.
+      </p>
+      <a href="#connect" class="btn-primary" id="book-modal-connect">Go to Connect</a>
+    </div>
+  </div>
+
+  <!-- Libraries: Lenis, GSAP + ScrollTrigger, Three.js -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger@3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js"></script>
+
+  <script src="./config.js"></script>
+  <script src="./main.js"></script>
+</body>
+</html>
