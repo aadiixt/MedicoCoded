@@ -1,0 +1,2873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>medico coded — By Aditya Sharma | Medical Education Platform</title>
+  <meta name="description" content="Medico Coded is a medical education platform by Aditya Sharma helping MBBS students in India study smarter with free lectures, concise notes, book PDFs, and revision resources." />
+  <meta name="theme-color" content="#0B0B0D" />
+
+  <!-- Google Fonts: Bricolage Grotesque, Instrument Serif, Instrument Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+
+  <!-- Three.js, GSAP + ScrollTrigger, Lenis -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg: #0B0B0D;
+      --cream: #FFF8EA;
+      --orange: #FB4C1E;
+      --orange-deep: #D93A0E;
+      --peach: #FFF0E1;
+      --sand: #E8DCC5;
+
+      --glass-bg: rgba(255, 248, 234, 0.035);
+      --glass-bg-strong: rgba(11, 11, 13, 0.72);
+      --glass-border: rgba(232, 220, 197, 0.14);
+      --glass-border-hover: rgba(251, 76, 30, 0.55);
+
+      --font-display: 'Bricolage Grotesque', sans-serif;
+      --font-serif: 'Instrument Serif', serif;
+      --font-body: 'Instrument Sans', sans-serif;
+
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --container: min(1320px, calc(100vw - 2.5rem));
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg);
+      color: var(--cream);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      scroll-behavior: auto;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--cream);
+      overflow-x: hidden;
+      line-height: 1.5;
+      selection-background-color: var(--orange);
+    }
+
+    ::selection {
+      background: var(--orange);
+      color: var(--cream);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* Hide native cursor on desktop fine pointer when custom cursor is active */
+    @media (hover: hover) and (pointer: fine) {
+      body.has-custom-cursor,
+      body.has-custom-cursor a,
+      body.has-custom-cursor button {
+        cursor: none !important;
+      }
+    }
+
+    /* ============================================================
+       WEBGL 3D CANVAS & ATMOSPHERIC OVERLAYS
+       ============================================================ */
+    #webgl-stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .ambient-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 75% 22%, rgba(251, 76, 30, 0.11) 0%, transparent 45%),
+        radial-gradient(circle at 18% 78%, rgba(217, 58, 14, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 50% 50%, transparent 48%, rgba(11, 11, 13, 0.72) 100%);
+    }
+
+    .noise-grain {
+      position: fixed;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ============================================================
+       PRELOADER
+       ============================================================ */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(1.5rem, 4vw, 3rem);
+      transition: opacity 0.8s var(--ease-out-expo), visibility 0.8s;
+    }
+
+    #preloader.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .preloader-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--sand);
+    }
+
+    .preloader-center {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.25rem;
+    }
+
+    .preloader-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 8vw, 6.5rem);
+      font-weight: 800;
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      color: var(--cream);
+    }
+
+    .preloader-title span {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-style: italic;
+      color: var(--orange);
+    }
+
+    .preloader-bar-wrap {
+      width: min(440px, 100%);
+      height: 2px;
+      background: rgba(232, 220, 197, 0.15);
+      overflow: hidden;
+      border-radius: 99px;
+    }
+
+    .preloader-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--orange-deep), var(--orange), var(--peach));
+    }
+
+    .preloader-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .preloader-count {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 9vw, 7rem);
+      font-weight: 800;
+      line-height: 0.85;
+      letter-spacing: -0.05em;
+      color: var(--cream);
+    }
+
+    .preloader-meta {
+      font-size: 0.8rem;
+      color: var(--sand);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       CUSTOM CURSOR & SCROLL PROGRESS
+       ============================================================ */
+    .cursor-dot,
+    .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9000;
+      transform: translate(-50%, -50%);
+      display: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .cursor-dot,
+      .cursor-ring {
+        display: flex;
+      }
+    }
+
+    .cursor-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--orange);
+      transition: width 0.25s var(--ease-out-expo), height 0.25s var(--ease-out-expo), background 0.25s;
+    }
+
+    .cursor-ring {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 248, 234, 0.35);
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cream);
+      transition:
+        width 0.35s var(--ease-out-expo),
+        height 0.35s var(--ease-out-expo),
+        border-color 0.3s,
+        background-color 0.3s;
+    }
+
+    .cursor-ring.is-hover {
+      width: 68px;
+      height: 68px;
+      border-color: var(--orange);
+      background: rgba(251, 76, 30, 0.14);
+      backdrop-filter: blur(4px);
+    }
+
+    .cursor-dot.is-hover {
+      width: 0;
+      height: 0;
+    }
+
+    /* Scroll Progress */
+    .scroll-progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      z-index: 120;
+      background: rgba(232, 220, 197, 0.08);
+    }
+
+    .scroll-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--orange-deep), var(--orange));
+      box-shadow: 0 0 12px rgba(251, 76, 30, 0.8);
+    }
+
+    .chapter-rail {
+      position: fixed;
+      right: 1.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 90;
+      display: none;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.9rem;
+    }
+
+    @media (min-width: 1100px) {
+      .chapter-rail {
+        display: flex;
+      }
+    }
+
+    .chapter-dot {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(232, 220, 197, 0.4);
+      transition: color 0.3s;
+    }
+
+    .chapter-dot .line {
+      width: 14px;
+      height: 1px;
+      background: rgba(232, 220, 197, 0.25);
+      transition: width 0.35s var(--ease-out-expo), background 0.3s;
+    }
+
+    .chapter-dot.is-active {
+      color: var(--cream);
+    }
+
+    .chapter-dot.is-active .line {
+      width: 30px;
+      background: var(--orange);
+    }
+
+    /* ============================================================
+       NAVIGATION
+       ============================================================ */
+    .site-header {
+      position: fixed;
+      top: 1.15rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: var(--container);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 0.75rem 0.65rem 1.25rem;
+      border-radius: 999px;
+      background: rgba(11, 11, 13, 0.62);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    .site-header:hover {
+      border-color: rgba(232, 220, 197, 0.25);
+    }
+
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-pulse {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 14px var(--orange);
+      animation: pulseGlow 2.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.7; }
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      color: var(--cream);
+    }
+
+    .brand-sub {
+      display: none;
+      font-size: 0.72rem;
+      color: var(--sand);
+      opacity: 0.7;
+      border-left: 1px solid var(--glass-border);
+      padding-left: 0.75rem;
+    }
+
+    @media (min-width: 768px) {
+      .brand-sub {
+        display: inline-block;
+      }
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    @media (min-width: 960px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+
+    .nav-link {
+      position: relative;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--sand);
+      transition: color 0.25s;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 0%;
+      height: 1px;
+      background: var(--orange);
+      transition: width 0.3s var(--ease-out-expo);
+    }
+
+    .nav-link:hover {
+      color: var(--cream);
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.15rem;
+      border-radius: 999px;
+      background: var(--orange);
+      color: var(--cream);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      transition: background 0.25s, transform 0.25s;
+    }
+
+    .nav-cta:hover {
+      background: var(--orange-deep);
+    }
+
+    .mobile-toggle {
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 248, 234, 0.04);
+    }
+
+    @media (min-width: 960px) {
+      .mobile-toggle {
+        display: none;
+      }
+    }
+
+    .mobile-toggle span {
+      width: 16px;
+      height: 1.5px;
+      background: var(--cream);
+      transition: transform 0.3s, opacity 0.3s;
+    }
+
+    .mobile-toggle.is-open span:first-child {
+      transform: translateY(3.25px) rotate(45deg);
+    }
+
+    .mobile-toggle.is-open span:last-child {
+      transform: translateY(-3.25px) rotate(-45deg);
+    }
+
+    /* Mobile Menu Drawer */
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(11, 11, 13, 0.96);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 6rem 2rem 3rem;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.45s var(--ease-out-expo), visibility 0.45s;
+    }
+
+    .mobile-drawer.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .mobile-drawer-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      margin-bottom: 3rem;
+    }
+
+    .mobile-drawer-link {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 9vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--cream);
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .mobile-drawer-link span {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--orange);
+    }
+
+    .mobile-drawer-footer {
+      margin-top: auto;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--glass-border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--sand);
+    }
+
+    /* ============================================================
+       MAIN LAYOUT & SHARED SECTION STYLES
+       ============================================================ */
+    main {
+      position: relative;
+      z-index: 5;
+    }
+
+    .container {
+      width: var(--container);
+      margin-inline: auto;
+    }
+
+    .section {
+      position: relative;
+      padding-block: clamp(5rem, 11vw, 9.5rem);
+    }
+
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: clamp(2.5rem, 5vw, 4.25rem);
+    }
+
+    @media (min-width: 900px) {
+      .section-head--split {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--orange);
+    }
+
+    .kicker::before {
+      content: '';
+      width: 24px;
+      height: 1px;
+      background: var(--orange);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.35rem, 5.5vw, 4.75rem);
+      font-weight: 700;
+      line-height: 0.96;
+      letter-spacing: -0.035em;
+      color: var(--cream);
+    }
+
+    .section-title em,
+    .serif-accent {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--peach);
+    }
+
+    .section-desc {
+      max-width: 44ch;
+      font-size: clamp(0.95rem, 1.3vw, 1.08rem);
+      color: var(--sand);
+      opacity: 0.86;
+    }
+
+    /* Magnetic Buttons */
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      padding: 1rem 1.75rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      letter-spacing: 0.01em;
+      transition: transform 0.35s var(--ease-out-expo), background 0.3s, border-color 0.3s, box-shadow 0.3s;
+      will-change: transform;
+    }
+
+    .btn-primary {
+      background: var(--orange);
+      color: var(--cream);
+      box-shadow: 0 12px 34px -8px rgba(251, 76, 30, 0.55);
+    }
+
+    .btn-primary:hover {
+      background: var(--orange-deep);
+      box-shadow: 0 16px 42px -6px rgba(251, 76, 30, 0.72);
+    }
+
+    .btn-glass {
+      background: rgba(255, 248, 234, 0.05);
+      border: 1px solid var(--glass-border);
+      color: var(--cream);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .btn-glass:hover {
+      border-color: var(--orange);
+      background: rgba(251, 76, 30, 0.1);
+    }
+
+    /* ============================================================
+       SECTION 01: HERO
+       ============================================================ */
+    .hero {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-top: 7rem;
+      padding-bottom: clamp(2.5rem, 5vw, 4rem);
+    }
+
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      align-items: end;
+    }
+
+    .hero-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(255, 248, 234, 0.05);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--sand);
+    }
+
+    .hero-pill--orange {
+      border-color: rgba(251, 76, 30, 0.45);
+      background: rgba(251, 76, 30, 0.12);
+      color: var(--peach);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3.3rem, 11vw, 9.5rem);
+      font-weight: 800;
+      line-height: 0.88;
+      letter-spacing: -0.045em;
+      color: var(--cream);
+      text-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .hero-title .line {
+      display: block;
+      overflow: hidden;
+    }
+
+    .hero-title .line-inner {
+      display: inline-block;
+    }
+
+    .hero-title .serif-word {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--orange);
+      padding-right: 0.08em;
+    }
+
+    .hero-bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      margin-top: clamp(2rem, 4vw, 3.25rem);
+      padding-top: 2rem;
+      border-top: 1px solid rgba(232, 220, 197, 0.14);
+    }
+
+    @media (min-width: 860px) {
+      .hero-bottom-grid {
+        grid-template-columns: 1.2fr 1fr auto;
+        align-items: center;
+      }
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 1.45vw, 1.18rem);
+      color: var(--sand);
+      max-width: 48ch;
+      line-height: 1.6;
+    }
+
+    .hero-sub strong {
+      color: var(--cream);
+      font-weight: 600;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    .hero-scroll-hint {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--sand);
+      opacity: 0.75;
+    }
+
+    .scroll-orb {
+      width: 28px;
+      height: 44px;
+      border-radius: 99px;
+      border: 1px solid rgba(232, 220, 197, 0.35);
+      display: flex;
+      justify-content: center;
+      padding-top: 8px;
+    }
+
+    .scroll-orb::after {
+      content: '';
+      width: 4px;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--orange);
+      animation: scrollBob 1.9s infinite ease-in-out;
+    }
+
+    @keyframes scrollBob {
+      0%, 100% { transform: translateY(0); opacity: 1; }
+      60% { transform: translateY(14px); opacity: 0.25; }
+    }
+
+    /* ============================================================
+       SECTION 02: ABOUT (Editorial Split + Glass Creator Card)
+       ============================================================ */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: clamp(2.5rem, 6vw, 5rem);
+      align-items: center;
+    }
+
+    @media (min-width: 960px) {
+      .about-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+    }
+
+    .about-quote {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4.4vw, 3.85rem);
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      color: var(--cream);
+      margin-bottom: 1.75rem;
+    }
+
+    .about-quote em {
+      color: var(--orange);
+      font-style: italic;
+    }
+
+    .about-copy {
+      font-size: clamp(0.98rem, 1.3vw, 1.08rem);
+      color: var(--sand);
+      line-height: 1.75;
+      max-width: 58ch;
+      margin-bottom: 2rem;
+    }
+
+    .subject-marquee-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .subject-chip {
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--peach);
+      background: rgba(255, 248, 234, 0.04);
+      border: 1px solid var(--glass-border);
+      transition: border-color 0.25s, background 0.25s, transform 0.25s;
+    }
+
+    .subject-chip:hover {
+      border-color: var(--orange);
+      background: rgba(251, 76, 30, 0.12);
+      transform: translateY(-2px);
+    }
+
+    /* Creator Card */
+    .creator-card {
+      position: relative;
+      padding: clamp(1.5rem, 3vw, 2.25rem);
+      border-radius: 28px;
+      background: linear-gradient(155deg, rgba(255, 248, 234, 0.07) 0%, rgba(11, 11, 13, 0.82) 100%);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 32px 70px -20px rgba(0, 0, 0, 0.75);
+      transform-style: preserve-3d;
+    }
+
+    .creator-card-top {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .creator-avatar-wrap {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--orange), var(--sand));
+      flex-shrink: 0;
+    }
+
+    .creator-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--bg);
+    }
+
+    .creator-handle {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--cream);
+    }
+
+    .creator-by {
+      font-size: 0.9rem;
+      color: var(--orange);
+      font-weight: 500;
+    }
+
+    .creator-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-box {
+      padding: 1rem;
+      border-radius: 16px;
+      background: rgba(255, 248, 234, 0.03);
+      border: 1px solid rgba(232, 220, 197, 0.09);
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--sand);
+      opacity: 0.7;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--cream);
+    }
+
+    .creator-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 1.1rem;
+      border-top: 1px solid rgba(232, 220, 197, 0.1);
+      font-size: 0.82rem;
+      color: var(--sand);
+    }
+
+    /* ============================================================
+       3D INTERACTIVE TILT CARD BASE
+       ============================================================ */
+    .tilt-card {
+      position: relative;
+      border-radius: 24px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      overflow: hidden;
+      transition: border-color 0.35s, box-shadow 0.35s, transform 0.2s ease-out;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .tilt-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 50%), rgba(251, 76, 30, 0.16), transparent 60%);
+      transition: opacity 0.35s;
+      z-index: 1;
+    }
+
+    .tilt-card:hover {
+      border-color: var(--glass-border-hover);
+      box-shadow: 0 28px 60px -20px rgba(251, 76, 30, 0.22);
+    }
+
+    .tilt-card:hover::before {
+      opacity: 1;
+    }
+
+    /* ============================================================
+       SECTION 03: EXPLORE (Featured YouTube, Coaching, Important Topics)
+       ============================================================ */
+    .explore-bento {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.35rem;
+    }
+
+    @media (min-width: 900px) {
+      .explore-bento {
+        grid-template-columns: repeat(12, 1fr);
+      }
+    }
+
+    .featured-yt-card {
+      display: grid;
+      grid-template-columns: 1fr;
+      padding: 1.25rem;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    @media (min-width: 900px) {
+      .featured-yt-card {
+        grid-column: span 12;
+        grid-template-columns: 1.2fr 1fr;
+        padding: 1.5rem;
+      }
+    }
+
+    .featured-media {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      background: #141418;
+      border: 1px solid rgba(232, 220, 197, 0.12);
+    }
+
+    .featured-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s var(--ease-out-expo);
+    }
+
+    .featured-yt-card:hover .featured-media img {
+      transform: scale(1.04);
+    }
+
+    .featured-play-pill {
+      position: absolute;
+      bottom: 1rem;
+      left: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(11, 11, 13, 0.78);
+      border: 1px solid rgba(251, 76, 30, 0.5);
+      backdrop-filter: blur(10px);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cream);
+    }
+
+    .featured-body {
+      position: relative;
+      z-index: 2;
+      padding: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--orange);
+    }
+
+    .card-title-lg {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: var(--cream);
+    }
+
+    .card-copy {
+      font-size: 0.95rem;
+      color: var(--sand);
+      opacity: 0.85;
+      line-height: 1.65;
+    }
+
+    .card-arrow-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--peach);
+    }
+
+    .card-arrow-row svg {
+      transition: transform 0.3s var(--ease-out-expo);
+    }
+
+    .tilt-card:hover .card-arrow-row svg {
+      transform: translate(4px, -4px);
+    }
+
+    /* Coaching Year Cards */
+    .coaching-card {
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 245px;
+    }
+
+    @media (min-width: 900px) {
+      .coaching-card {
+        grid-column: span 4;
+      }
+    }
+
+    .coaching-num {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 2.5rem;
+      line-height: 1;
+      color: var(--orange);
+      margin-bottom: 1.25rem;
+    }
+
+    .coaching-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--cream);
+      margin-bottom: 0.65rem;
+    }
+
+    .coaching-meta {
+      font-size: 0.85rem;
+      color: var(--sand);
+      opacity: 0.78;
+    }
+
+    /* Important Topics Full Strip Card */
+    .topics-card {
+      padding: clamp(1.5rem, 3vw, 2.25rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      justify-content: space-between;
+      background: linear-gradient(120deg, rgba(251, 76, 30, 0.14) 0%, rgba(255, 248, 234, 0.03) 65%);
+    }
+
+    @media (min-width: 900px) {
+      .topics-card {
+        grid-column: span 12;
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    /* ============================================================
+       SECTION 04: RESOURCES & PRODUCTS ([FREE] BOOK PDFs)
+       ============================================================ */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 2.25rem;
+    }
+
+    .filter-btn {
+      padding: 0.6rem 1.15rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--sand);
+      background: rgba(255, 248, 234, 0.035);
+      border: 1px solid var(--glass-border);
+      transition: all 0.25s var(--ease-out-expo);
+    }
+
+    .filter-btn:hover {
+      border-color: rgba(251, 76, 30, 0.45);
+      color: var(--cream);
+    }
+
+    .filter-btn.is-active {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: var(--cream);
+      box-shadow: 0 8px 24px -6px rgba(251, 76, 30, 0.55);
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.35rem;
+    }
+
+    @media (min-width: 640px) {
+      .books-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1080px) {
+      .books-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .book-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.35rem;
+      min-height: 310px;
+    }
+
+    .book-card.is-hidden {
+      display: none;
+    }
+
+    .book-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.35rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .book-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 1px solid rgba(232, 220, 197, 0.2);
+      background: #16161a;
+      flex-shrink: 0;
+      transition: transform 0.4s var(--ease-out-expo);
+    }
+
+    .book-card:hover .book-thumb {
+      transform: scale(1.07) rotate(-3deg);
+    }
+
+    .book-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.35rem;
+    }
+
+    .badge-free {
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: rgba(251, 76, 30, 0.16);
+      border: 1px solid rgba(251, 76, 30, 0.45);
+      color: var(--peach);
+    }
+
+    .badge-platform {
+      font-size: 0.68rem;
+      color: var(--sand);
+      opacity: 0.68;
+      letter-spacing: 0.06em;
+    }
+
+    .book-body {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .book-subject {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--cream);
+      margin-bottom: 0.55rem;
+    }
+
+    .book-desc {
+      font-size: 0.86rem;
+      color: var(--sand);
+      opacity: 0.82;
+      line-height: 1.55;
+      margin-bottom: 1.25rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .book-footer {
+      position: relative;
+      z-index: 2;
+      padding-top: 0.95rem;
+      border-top: 1px solid rgba(232, 220, 197, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--peach);
+    }
+
+    .book-card:hover .book-footer {
+      color: var(--orange);
+    }
+
+    /* ============================================================
+       SECTION 05: SOCIAL PLATFORMS (Minimal Kinetic Rows)
+       ============================================================ */
+    .social-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .social-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      padding: clamp(1.6rem, 3.5vw, 2.75rem) 0.5rem;
+      border-bottom: 1px solid var(--glass-border);
+      transition: padding-inline 0.45s var(--ease-out-expo), border-color 0.3s;
+    }
+
+    @media (min-width: 768px) {
+      .social-row {
+        grid-template-columns: 90px 1.2fr 1fr auto;
+      }
+    }
+
+    .social-row::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(251, 76, 30, 0.09), transparent 80%);
+      opacity: 0;
+      transition: opacity 0.4s;
+      pointer-events: none;
+    }
+
+    .social-row:hover {
+      padding-inline: 1.35rem;
+      border-bottom-color: var(--orange);
+    }
+
+    .social-row:hover::before {
+      opacity: 1;
+    }
+
+    .social-index {
+      display: none;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.5rem;
+      color: var(--orange);
+    }
+
+    @media (min-width: 768px) {
+      .social-index {
+        display: block;
+      }
+    }
+
+    .social-name {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 4vw, 3.1rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--cream);
+    }
+
+    .social-handle {
+      display: none;
+      font-size: 0.95rem;
+      color: var(--sand);
+    }
+
+    @media (min-width: 768px) {
+      .social-handle {
+        display: block;
+      }
+    }
+
+    .social-arrow {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cream);
+      transition: background 0.3s, border-color 0.3s, transform 0.35s var(--ease-out-expo);
+    }
+
+    .social-row:hover .social-arrow {
+      background: var(--orange);
+      border-color: var(--orange);
+      transform: rotate(45deg) scale(1.08);
+    }
+
+    /* ============================================================
+       SECTION 06: FINAL CTA
+       ============================================================ */
+    .final-cta {
+      min-height: 78svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding-block: clamp(5rem, 12vw, 10rem);
+    }
+
+    .final-cta-box {
+      max-width: 980px;
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .final-cta-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 8.5vw, 7.25rem);
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -0.045em;
+      color: var(--cream);
+    }
+
+    .final-cta-title em {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--orange);
+    }
+
+    .final-cta-sub {
+      max-width: 50ch;
+      font-size: clamp(1rem, 1.4vw, 1.15rem);
+      color: var(--sand);
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .site-footer {
+      position: relative;
+      z-index: 5;
+      border-top: 1px solid var(--glass-border);
+      background: rgba(11, 11, 13, 0.85);
+      backdrop-filter: blur(14px);
+      padding-block: 2.5rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 820px) {
+      .footer-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .footer-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .footer-brand strong {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      color: var(--cream);
+    }
+
+    .footer-brand span {
+      font-size: 0.82rem;
+      color: var(--sand);
+      opacity: 0.72;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--sand);
+    }
+
+    .footer-links a:hover,
+    .footer-top-btn:hover {
+      color: var(--orange);
+    }
+
+    .footer-top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--peach);
+    }
+
+    /* Reduced motion accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D WebGL Continuous Environment -->
+  <canvas id="webgl-stage" aria-hidden="true"></canvas>
+  <div class="ambient-vignette" aria-hidden="true"></div>
+  <div class="noise-grain" aria-hidden="true"></div>
+
+  <!-- Custom Cursor -->
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"><span class="cursor-label"></span></div>
+
+  <!-- Scroll Progress Bar -->
+  <div class="scroll-progress-track" aria-hidden="true">
+    <div class="scroll-progress-fill" id="scroll-progress"></div>
+  </div>
+
+  <!-- Right Chapter Progress Rail -->
+  <aside class="chapter-rail" aria-label="Section navigation">
+    <a href="#hero" class="chapter-dot is-active" data-chapter="hero"><span>01</span><span class="line"></span></a>
+    <a href="#about" class="chapter-dot" data-chapter="about"><span>02</span><span class="line"></span></a>
+    <a href="#explore" class="chapter-dot" data-chapter="explore"><span>03</span><span class="line"></span></a>
+    <a href="#resources" class="chapter-dot" data-chapter="resources"><span>04</span><span class="line"></span></a>
+    <a href="#socials" class="chapter-dot" data-chapter="socials"><span>05</span><span class="line"></span></a>
+    <a href="#cta" class="chapter-dot" data-chapter="cta"><span>06</span><span class="line"></span></a>
+  </aside>
+
+  <!-- Preloader -->
+  <div id="preloader" role="status" aria-label="Loading experience">
+    <div class="preloader-top">
+      <span>MEDICO CODED · DIGITAL SANCTUARY</span>
+      <span>INDIA · MBBS</span>
+    </div>
+    <div class="preloader-center">
+      <div class="preloader-title">medico <span>coded</span></div>
+      <div class="preloader-bar-wrap">
+        <div class="preloader-bar" id="preloader-bar"></div>
+      </div>
+    </div>
+    <div class="preloader-bottom">
+      <div class="preloader-count" id="preloader-count">00</div>
+      <div class="preloader-meta">By Aditya Sharma</div>
+    </div>
+  </div>
+
+  <!-- Floating Glass Header -->
+  <header class="site-header">
+    <a href="#hero" class="brand-link" data-cursor="TOP">
+      <span class="brand-pulse" aria-hidden="true"></span>
+      <span class="brand-name">medico coded</span>
+      <span class="brand-sub">By Aditya Sharma</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#about" class="nav-link">About</a>
+      <a href="#explore" class="nav-link">Explore</a>
+      <a href="#resources" class="nav-link">Free Book PDFs</a>
+      <a href="#socials" class="nav-link">Socials</a>
+    </nav>
+
+    <div class="header-actions">
+      <a href="https://www.youtube.com/@aadiixt" target="_blank" rel="noopener noreferrer" class="nav-cta magnetic" data-cursor="WATCH">
+        <span>YouTube</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
+      </a>
+      <button type="button" class="mobile-toggle" id="mobile-toggle" aria-label="Open navigation menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <nav class="mobile-drawer-nav" aria-label="Mobile navigation">
+      <a href="#hero" class="mobile-drawer-link"><span>01</span> Home</a>
+      <a href="#about" class="mobile-drawer-link"><span>02</span> About</a>
+      <a href="#explore" class="mobile-drawer-link"><span>03</span> Coaching &amp; Topics</a>
+      <a href="#resources" class="mobile-drawer-link"><span>04</span> Free Book PDFs</a>
+      <a href="#socials" class="mobile-drawer-link"><span>05</span> Social Platforms</a>
+    </nav>
+    <div class="mobile-drawer-footer">
+      <a href="https://www.youtube.com/@aadiixt" target="_blank" rel="noopener noreferrer">YouTube (@aadiixt) ↗</a>
+      <a href="https://instagram.com/aadiixt" target="_blank" rel="noopener noreferrer">Instagram (@aadiixt) ↗</a>
+      <a href="https://linktr.ee/medicocoded" target="_blank" rel="noopener noreferrer">Linktree ↗</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main>
+
+    <!-- ==========================================================
+         01. HERO
+         ========================================================== -->
+    <section class="section hero" id="hero" data-section="hero">
+      <div class="container hero-inner">
+        <div>
+          <div class="hero-tag-row">
+            <span class="hero-pill hero-pill--orange">Medical Education · By Aditya Sharma</span>
+            <span class="hero-pill">MBBS Lectures · Notes · Free PDFs</span>
+          </div>
+
+          <h1 class="hero-title" aria-label="Study Smarter Medicine">
+            <span class="line"><span class="line-inner">STUDY</span></span>
+            <span class="line"><span class="line-inner"><span class="serif-word">Smarter</span></span></span>
+            <span class="line"><span class="line-inner">MEDICINE.</span></span>
+          </h1>
+
+          <div class="hero-bottom-grid">
+            <p class="hero-sub">
+              Helping <strong>MBBS students in India</strong> master complex concepts with free YouTube lectures, concise medical notes, curated coaching portals, and free textbook PDFs across every year.
+            </p>
+
+            <div class="hero-cta-group">
+              <a href="#resources" class="btn btn-primary magnetic" data-cursor="PDFs">
+                <span>Browse Free PDFs</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+              </a>
+              <a href="https://www.youtube.com/@aadiixt" target="_blank" rel="noopener noreferrer" class="btn btn-glass magnetic" data-cursor="PLAY">
+                <span>YouTube Channel</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+              </a>
+            </div>
+
+            <div class="hero-scroll-hint">
+              <div class="scroll-orb" aria-hidden="true"></div>
+              <span>Scroll to<br>Explore</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         02. ABOUT
+         ========================================================== -->
+    <section class="section" id="about" data-section="about">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">02 · About Medico Coded</span>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-editorial reveal-block">
+            <h2 class="about-quote">
+              Making medical studies easier to <em>understand</em>, <em>remember</em>, and <em>revise</em>.
+            </h2>
+            <p class="about-copy">
+              Medico Coded is a medical education platform helping MBBS students in India study smarter with free MBBS lectures on YouTube, concise medical notes, simplified explanations, and effective revision resources. Whether you’re learning complex concepts, revising important topics, or preparing for MBBS examinations, everything is structured for clarity.
+            </p>
+            <div class="subject-marquee-wrap" aria-label="Medical subjects covered">
+              <span class="subject-chip">Anatomy</span>
+              <span class="subject-chip">Physiology</span>
+              <span class="subject-chip">Biochemistry</span>
+              <span class="subject-chip">Pathology</span>
+              <span class="subject-chip">Pharmacology</span>
+              <span class="subject-chip">Microbiology</span>
+              <span class="subject-chip">PSM &amp; FMT</span>
+              <span class="subject-chip">Ophthalmology &amp; ENT</span>
+            </div>
+          </div>
+
+          <div class="creator-card tilt-card reveal-block" data-cursor="PROFILE">
+            <div class="creator-card-top">
+              <div class="creator-avatar-wrap">
+                <img
+                  class="creator-avatar"
+                  src="https://ugc.production.linktr.ee/a81a2b29-5b5c-43d2-95c7-2e8fd29cde75_1000154323.png?io=true&amp;size=avatar-v3_0&amp;crop=0.6289,0.6289,x19.13p,y18.24p,safe"
+                  alt="medico coded avatar — Aditya Sharma"
+                  loading="lazy"
+                />
+              </div>
+              <div>
+                <div class="creator-handle">medico coded</div>
+                <div class="creator-by">By Aditya Sharma · @medicocoded</div>
+              </div>
+            </div>
+
+            <div class="creator-stats">
+              <div class="stat-box">
+                <div class="stat-label">Book Libraries</div>
+                <div class="stat-value">08 Free PDFs</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Lecture Tracks</div>
+                <div class="stat-value">Years 1, 2 &amp; 3</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Exam Archive</div>
+                <div class="stat-value">Notes &amp; PYQs</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Joined Linktree</div>
+                <div class="stat-value">May 2026</div>
+              </div>
+            </div>
+
+            <div class="creator-badge-row">
+              <span>Built for MBBS Students in India</span>
+              <a href="https://linktr.ee/medicocoded" target="_blank" rel="noopener noreferrer" style="color: var(--orange); font-weight: 600;">Original Linktree ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         03. EXPLORE (Featured YouTube, Premium Coaching, Important Topics)
+         ========================================================== -->
+    <section class="section" id="explore" data-section="explore">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div>
+            <span class="kicker">03 · Explore Core Portals</span>
+            <h2 class="section-title">Lectures &amp; <em>Revision</em> Hubs</h2>
+          </div>
+          <p class="section-desc">
+            Direct access to the official YouTube classroom, year-wise coaching lecture portals, and all-year high-yield exam topics.
+          </p>
+        </div>
+
+        <div class="explore-bento">
+
+          <!-- Featured Link: YouTube Channel -->
+          <a href="https://www.youtube.com/@aadiixt" target="_blank" rel="noopener noreferrer" class="tilt-card featured-yt-card reveal-block" data-cursor="WATCH">
+            <div class="featured-media">
+              <img
+                src="https://ugc.production.linktr.ee/1a100c72-1310-4ac6-8f8c-d939abfff60d_1000154302.png"
+                alt="medico coded YouTube Channel Banner"
+                loading="lazy"
+              />
+              <span class="featured-play-pill">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                Featured Channel
+              </span>
+            </div>
+            <div class="featured-body">
+              <span class="card-eyebrow">Official Video Classroom</span>
+              <h3 class="card-title-lg">YouTube Channel</h3>
+              <p class="card-copy">
+                Free MBBS lectures, conceptual breakdowns, high-yield mnemonics, and exam-focused walkthroughs by Aditya Sharma (@aadiixt).
+              </p>
+              <span class="card-arrow-row">
+                <span>Open youtube.com/@aadiixt</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+              </span>
+            </div>
+          </a>
+
+          <!-- Premium Coaching Lectures: Year 1, 2, 3 -->
+          <a href="http://simp.ly/p/lhv26r" target="_blank" rel="noopener noreferrer" class="tilt-card coaching-card reveal-block" data-cursor="OPEN">
+            <div>
+              <div class="coaching-num">01</div>
+              <span class="card-eyebrow">Premium Coaching Lectures</span>
+              <h3 class="coaching-title">📚 FIRST YEAR MBBS LECTURES 🩺</h3>
+              <p class="coaching-meta">Anatomy, Physiology &amp; Biochemistry foundational coaching archive.</p>
+            </div>
+            <span class="card-arrow-row">
+              <span>Access 1st Year Portal</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+            </span>
+          </a>
+
+          <a href="http://simp.ly/p/Mv44tM" target="_blank" rel="noopener noreferrer" class="tilt-card coaching-card reveal-block" data-cursor="OPEN">
+            <div>
+              <div class="coaching-num">02</div>
+              <span class="card-eyebrow">Premium Coaching Lectures</span>
+              <h3 class="coaching-title">📚 SECOND YEAR MBBS LECTURES 🩺</h3>
+              <p class="coaching-meta">Pathology, Pharmacology &amp; Microbiology structured lecture access.</p>
+            </div>
+            <span class="card-arrow-row">
+              <span>Access 2nd Year Portal</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+            </span>
+          </a>
+
+          <a href="http://simp.ly/p/qcCklG" target="_blank" rel="noopener noreferrer" class="tilt-card coaching-card reveal-block" data-cursor="OPEN">
+            <div>
+              <div class="coaching-num">03</div>
+              <span class="card-eyebrow">Premium Coaching Lectures</span>
+              <h3 class="coaching-title">📚 THIRD YEAR MBBS LECTURES 🩺</h3>
+              <p class="coaching-meta">PSM, FMT, Ophthalmology &amp; ENT clinical preparation tracks.</p>
+            </div>
+            <span class="card-arrow-row">
+              <span>Access 3rd Year Portal</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+            </span>
+          </a>
+
+          <!-- [FREE] IMPORTANT TOPICS -->
+          <a href="https://linktr.ee/thembbslectures" target="_blank" rel="noopener noreferrer" class="tilt-card topics-card reveal-block" data-cursor="TOPICS">
+            <div>
+              <span class="card-eyebrow">[FREE] IMPORTANT TOPICS</span>
+              <h3 class="card-title-lg" style="margin-top: 0.45rem;">Important Topics (All years)</h3>
+              <p class="card-copy" style="margin-top: 0.4rem;">MBBS Notes | Lectures | PYQs — Curated high-yield revision vault across every professional year.</p>
+            </div>
+            <span class="btn btn-primary" style="flex-shrink: 0;">
+              <span>Open All-Year Vault</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+            </span>
+          </a>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         04. RESOURCES & PRODUCTS ([FREE] BOOK PDFs)
+         ========================================================== -->
+    <section class="section" id="resources" data-section="resources">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div>
+            <span class="kicker">04 · [FREE] Book PDFs</span>
+            <h2 class="section-title">Digital Medical <em>Library</em></h2>
+          </div>
+          <p class="section-desc">
+            8 curated subject collections of free MBBS textbooks and study resources—filter by professional phase or open directly on Topmate &amp; PeerSeek.
+          </p>
+        </div>
+
+        <div class="filter-bar" role="tablist" aria-label="Filter book PDFs by MBBS phase">
+          <button type="button" class="filter-btn is-active" data-filter="all" role="tab" aria-selected="true">All Subjects (08)</button>
+          <button type="button" class="filter-btn" data-filter="preclinical" role="tab" aria-selected="false">1st Year · Pre-Clinical (03)</button>
+          <button type="button" class="filter-btn" data-filter="paraclinical" role="tab" aria-selected="false">2nd/3rd · Para-Clinical (03)</button>
+          <button type="button" class="filter-btn" data-filter="clinical" role="tab" aria-selected="false">3rd Year · Clinical (02)</button>
+        </div>
+
+        <div class="books-grid" id="books-grid">
+
+          <!-- 1. Anatomy -->
+          <a href="https://topmate.io/teamxt/2378710" target="_blank" rel="noopener noreferrer" class="tilt-card book-card reveal-block" data-category="preclinical" data-cursor="GET PDF">
+            <div>
+              <div class="book-head">
+                <img class="book-thumb" src="https://ugc.production.linktr.ee/d13957a4-304e-4175-9346-26369bc0a7a0_image-2026-10-26-093629073.png?io=true&amp;size=thumbnail-stack_v1_0" alt="Anatomy Book PDFs" loading="lazy" />
+                <div class="book-badges">
+                  <span class="badge-free">Free</span>
+                  <span class="badge-platform">Topmate · TeamXT</span>
+                </div>
+              </div>
+              <div class="book-body">
+                <h3 class="book-subject">Anatomy</h3>
+                <p class="book-desc">📚 Free Anatomy Books for Medical Students 🩺 with TeamXT · Digital Product · 15 mins · Free · Topmate.</p>
+              </div>
+            </div>
+            <div class="book-footer">
+              <span>Download via Topmate</span>
+              <span>↗</span>
+            </div>
+          </a>
+
+          <!-- 2. Physiology -->
+          <a href="https://topmate.io/teamxt/2378353" target="_blank" rel="noopener noreferrer" class="tilt-card book-card reveal-block" data-category="preclinical" data-cursor="GET PDF">
+            <div>
+              <div class="book-head">
+                <img class="book-thumb" src="https://ugc.production.linktr.ee/647a91b0-ad9c-4e6c-8ce0-f4629dcb1350_image-2026-10-26-093629073.png?io=true&amp;size=thumbnail-stack_v1_0" alt="Physiology Book PDFs" loading="lazy" />
+                <div class="book-badges">
+                  <span class="badge-free">Free</span>
+                  <span class="badge-platform">Topmate · TeamXT</span>
+                </div>
+              </div>
+              <div class="book-body">
+                <h3 class="book-subject">Physiology</h3>
+                <p class="book-desc">📚 Free Physiology Books for Medical Students 🩺 with TeamXT · Digital Product · Free · Topmate.</p>
+              </div>
+            </div>
+            <div class="book-footer">
+              <span>Download via Topmate</span>
+              <span>↗</span>
+            </div>
+          </a>
+
+          <!-- 3. Biochemistry -->
+          <a href="https://topmate.io/teamxt/2378360" target="_blank" rel="noopener noreferrer" class="tilt-card book-card reveal-block" data-category="preclinical" data-cursor="GET PDF">
+            <div>
+              <div class="book-head">
+                <img class="book-thumb" src="https://ugc.production.linktr.ee/50ed8364-adc2-4acc-a6f3-16a011795efe_image-2026-10-26-093629073.png?io=true&amp;size=thumbnail-stack_v1_0" alt="Biochemistry Book PDFs" loading="lazy" />
+                <div class="book-badges">
+                  <span class="badge-free">Free</span>
+                  <span class="badge-platform">Topmate · TeamXT</span>
+                </div>
+              </div>
+              <div class="book-body">
+                <h3 class="book-subject">Biochemistry</h3>
+                <p class="book-desc">📚 Free Biochemistry Books for Medical Students 🩺 with TeamXT · Digital Product · 15 mins · Free · Topmate.</p>
+              </div>
+            </div>
+            <div class="book-footer">
+              <span>Download via Topmate</span>
+              <span>↗</span>
+            </div>
+          </a>
+
+          <!-- 4. Pharmacology -->
+          <a href="https://peerseek.io/medico_coded/products/30lfxf/free-pharmacology-books-for-medical-students" target="_blank" rel="noopener noreferrer" class="tilt-card book-card reveal-block" data-category="paraclinical" data-cursor="GET PDF">
+            <div>
+              <div class="book-head">
+                <img class="book-thumb" src="https://ugc.production.linktr.ee/5956e8ff-6a24-4e55-acd7-e1d2814c651d_image-2026-10-26-093629073.png?io=true&amp;size=thumbnail-stack_v1_0" alt="Pharmacology Book PDFs" loading="lazy" />
+                <div class="book-badges">
+                  <span class="badge-free">Free</span>
+                  <span class="badge-platform">PeerSeek</span>
+                </div>
+              </div>
+              <div class="book-body">
+                <h3 class="book-subject">Pharmacology</h3>
+                <p class="book-desc">Your MBBS journey just got a little easier! 📖 Pharmacology can feel overwhelming, so I’m sharing FREE Pharmacology Books to help you understand drugs…</p>
+              </div>
+            </div>
+            <div class="book-footer">
+              <span>Access via PeerSeek</span>
+              <span>↗</span>
+            </div>
+          </a>
+
+          <!-- 5. PSM -->
+          <a href="https://peerseek.io/medico_coded/products/7xkcmh/free-psm-books-for-medical-students" target="_blank" rel="noopener noreferrer" class="tilt-card book-card reveal-block" data-category="paraclinical" data-cursor="GET PDF">
+            <div>
+              <div class="book-head">
+                <img class="book-thumb" src="https://ugc.production.linktr.ee/a730b80d-7373-414a-955a-2754d8309bd8_image-2026-10-26-093629073.png?io=true&amp;size=thumbnail-stack_v1_0" alt="PSM Book PDFs" loading="lazy" />
+                <div class="book-badges">
+                  <span class="badge-free">Free</span>
+                  <span class="badge-platform">PeerSeek</span>
+                </div>
+              </div>
+              <div class="book-body">
+                <h3 class="book-subject">PSM</h3>
+                <p class="book-desc">Your medical journey just got a little easier! 📖 PSM can feel overwhelming, so I’m sharing FREE PSM Books to help you understand concepts better…</p>
+              </div>
+            </div>
+            <div class="book-footer">
+              <span>Access via PeerSeek</span>
+              <span>↗</span>
+            </div>
+          </a>
+
+          <!-- 6. FMT -->
+          <a href="https://peerseek.io/medico_coded/products/9hg2t3/free-fmt-books-for-medical-students" target="_blank" rel="noopener noreferrer" class="tilt-card book-card reveal-block" data-category="paraclinical" data-cursor="GET PDF">
+            <div>
+              <div class="book-head">
+                <img class="book-thumb" src="https://ugc.production.linktr.ee/c9a63698-4fa6-4b81-b6da-1a6889f0b749_image-2026-10-26-093629073.png?io=true&amp;size=thumbnail-stack_v1_0" alt="FMT Book PDFs" loading="lazy" />
+                <div class="book-badges">
+                  <span class="badge-free">Free</span>
+                  <span class="badge-platform">PeerSeek</span>
+                </div>
+              </div>
+              <div class="book-body">
+                <h3 class="book-subject">FMT</h3>
+                <p class="book-desc">Your medical journey just got a little easier! 📖 FMT can feel overwhelming, so I’m sharing FREE FMT Books to help you understand forensic medicine…</p>
+              </div>
+            </div>
+            <div class="book-footer">
+              <span>Access via PeerSeek</span>
+              <span>↗</span>
+            </div>
+          </a>
+
+          <!-- 7. Ophthalmology -->
+          <a href="https://peerseek.io/medico_coded/products/Cnwgdt/free-ophthalmology-books-for-medical-students" target="_blank" rel="noopener noreferrer" class="tilt-card book-card reveal-block" data-category="clinical" data-cursor="GET PDF">
+            <div>
+              <div class="book-head">
+                <img class="book-thumb" src="https://ugc.production.linktr.ee/4059590f-9436-4ec9-a8c6-ddca92eea7a8_image-2026-10-26-093629073.png?io=true&amp;size=thumbnail-stack_v1_0" alt="Ophthalmology Book PDFs" loading="lazy" />
+                <div class="book-badges">
+                  <span class="badge-free">Free</span>
+                  <span class="badge-platform">PeerSeek</span>
+                </div>
+              </div>
+              <div class="book-body">
+                <h3 class="book-subject">Ophthalmology</h3>
+                <p class="book-desc">Your medical journey just got a little easier! 📖 Ophthalmology can feel overwhelming, so I’m sharing FREE Ophthalmology Books to help you understand eye…</p>
+              </div>
+            </div>
+            <div class="book-footer">
+              <span>Access via PeerSeek</span>
+              <span>↗</span>
+            </div>
+          </a>
+
+          <!-- 8. ENT -->
+          <a href="https://peerseek.io/medico_coded/products/2pyk0m/free-ent-books-for-medical-students" target="_blank" rel="noopener noreferrer" class="tilt-card book-card reveal-block" data-category="clinical" data-cursor="GET PDF">
+            <div>
+              <div class="book-head">
+                <img class="book-thumb" src="https://ugc.production.linktr.ee/1b71b09f-7c3f-446c-b407-3c68071ac678_image-2026-10-26-093629073.png?io=true&amp;size=thumbnail-stack_v1_0" alt="ENT Book PDFs" loading="lazy" />
+                <div class="book-badges">
+                  <span class="badge-free">Free</span>
+                  <span class="badge-platform">PeerSeek</span>
+                </div>
+              </div>
+              <div class="book-body">
+                <h3 class="book-subject">ENT</h3>
+                <p class="book-desc">Your medical journey just got a little easier! 📖 ENT can feel overwhelming, so I’m sharing FREE ENT Books to help you understand ear, nose, and throat…</p>
+              </div>
+            </div>
+            <div class="book-footer">
+              <span>Access via PeerSeek</span>
+              <span>↗</span>
+            </div>
+          </a>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         05. SOCIAL PLATFORMS
+         ========================================================== -->
+    <section class="section" id="socials" data-section="socials">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div>
+            <span class="kicker">05 · Connect Everywhere</span>
+            <h2 class="section-title">Social <em>Channels</em></h2>
+          </div>
+          <p class="section-desc">
+            Daily short notes, visual study hacks, and full-length MBBS pharmacology and core lectures across platforms.
+          </p>
+        </div>
+
+        <div class="social-list">
+          <a href="https://www.youtube.com/@aadiixt" target="_blank" rel="noopener noreferrer" class="social-row reveal-block" data-cursor="YOUTUBE">
+            <span class="social-index">01</span>
+            <span class="social-name">medico coded YouTube</span>
+            <span class="social-handle">youtube.com/@aadiixt · Free MBBS Lectures</span>
+            <span class="social-arrow" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+            </span>
+          </a>
+
+          <a href="https://instagram.com/aadiixt" target="_blank" rel="noopener noreferrer" class="social-row reveal-block" data-cursor="INSTAGRAM">
+            <span class="social-index">02</span>
+            <span class="social-name">medico coded Instagram</span>
+            <span class="social-handle">@aadiixt · Daily Short Notes &amp; Updates</span>
+            <span class="social-arrow" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+            </span>
+          </a>
+
+          <a href="https://linktr.ee/medicocoded" target="_blank" rel="noopener noreferrer" class="social-row reveal-block" data-cursor="LINKTREE">
+            <span class="social-index">03</span>
+            <span class="social-name">Official Linktree</span>
+            <span class="social-handle">linktr.ee/medicocoded · Complete Directory</span>
+            <span class="social-arrow" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         06. FINAL CTA
+         ========================================================== -->
+    <section class="section final-cta" id="cta" data-section="cta">
+      <div class="container">
+        <div class="final-cta-box reveal-block">
+          <span class="kicker">06 · Start Learning Smarter</span>
+          <h2 class="final-cta-title">
+            READY TO <em>Master</em><br>YOUR MBBS?
+          </h2>
+          <p class="final-cta-sub">
+            Dive into high-yield lectures on YouTube, grab all 8 free textbook PDF collections, and stay ahead in every professional year.
+          </p>
+          <div class="hero-cta-group" style="justify-content: center;">
+            <a href="https://www.youtube.com/@aadiixt" target="_blank" rel="noopener noreferrer" class="btn btn-primary magnetic" data-cursor="SUBSCRIBE">
+              <span>Watch Free Lectures</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+            </a>
+            <a href="#resources" class="btn btn-glass magnetic" data-cursor="LIBRARY">
+              <span>Download Book PDFs</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Elegant Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>medico coded</strong>
+        <span>By Aditya Sharma · Medical Education Platform</span>
+      </div>
+
+      <div class="footer-links">
+        <a href="#about">About</a>
+        <a href="#explore">Coaching Lectures</a>
+        <a href="#resources">Book PDFs</a>
+        <a href="https://www.youtube.com/@aadiixt" target="_blank" rel="noopener noreferrer">YouTube</a>
+        <a href="https://instagram.com/aadiixt" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href="https://linktr.ee/thembbslectures" target="_blank" rel="noopener noreferrer">Important Topics</a>
+      </div>
+
+      <a href="#hero" class="footer-top-btn magnetic" data-cursor="TOP">
+        <span>Back to top</span>
+        <span>↑</span>
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const isMobile = window.innerWidth < 768;
+      const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ==========================================================
+         1. PRELOADER SEQUENCE
+         ========================================================== */
+      const preloader = document.getElementById('preloader');
+      const preloaderBar = document.getElementById('preloader-bar');
+      const preloaderCount = document.getElementById('preloader-count');
+
+      function finishPreloader() {
+        preloader.classList.add('is-done');
+        if (window.gsap) {
+          gsap.from('.hero-title .line-inner', {
+            yPercent: 115,
+            duration: 1.15,
+            stagger: 0.11,
+            ease: 'expo.out'
+          });
+          gsap.from('.hero-tag-row, .hero-bottom-grid', {
+            y: 28,
+            opacity: 0,
+            duration: 0.95,
+            stagger: 0.12,
+            delay: 0.25,
+            ease: 'power3.out'
+          });
+        }
+      }
+
+      if (prefersReducedMotion || !window.gsap) {
+        preloaderCount.textContent = '100';
+        preloaderBar.style.width = '100%';
+        setTimeout(finishPreloader, 150);
+      } else {
+        const counter = { val: 0 };
+        gsap.to(counter, {
+          val: 100,
+          duration: 1.35,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            const v = Math.round(counter.val);
+            preloaderCount.textContent = v < 10 ? `0${v}` : `${v}`;
+            preloaderBar.style.width = `${v}%`;
+          },
+          onComplete: () => {
+            setTimeout(finishPreloader, 180);
+          }
+        });
+      }
+
+      /* ==========================================================
+         2. SMOOTH SCROLL (LENIS) + GSAP SCROLLTRIGGER
+         ========================================================== */
+      let lenis = null;
+      if (window.Lenis && !prefersReducedMotion) {
+        lenis = new Lenis({
+          duration: 1.15,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+          touchMultiplier: 1.5
+        });
+
+        if (window.ScrollTrigger) {
+          lenis.on('scroll', ScrollTrigger.update);
+          gsap.ticker.add((time) => lenis.raf(time * 1000));
+          gsap.ticker.lagSmoothing(0);
+        } else {
+          function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+          }
+          requestAnimationFrame(raf);
+        }
+      }
+
+      // Smooth anchor navigation
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', (e) => {
+          const targetId = anchor.getAttribute('href');
+          if (!targetId || targetId === '#') return;
+          const targetEl = document.querySelector(targetId);
+          if (!targetEl) return;
+          e.preventDefault();
+          closeMobileMenu();
+          if (lenis) {
+            lenis.scrollTo(targetEl, { offset: -24 });
+          } else {
+            targetEl.scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+      });
+
+      /* ==========================================================
+         3. MOBILE MENU DRAWER
+         ========================================================== */
+      const mobileToggle = document.getElementById('mobile-toggle');
+      const mobileDrawer = document.getElementById('mobile-drawer');
+
+      function closeMobileMenu() {
+        mobileToggle.classList.remove('is-open');
+        mobileDrawer.classList.remove('is-open');
+        mobileToggle.setAttribute('aria-expanded', 'false');
+        mobileDrawer.setAttribute('aria-hidden', 'true');
+      }
+
+      mobileToggle.addEventListener('click', () => {
+        const isOpen = mobileDrawer.classList.toggle('is-open');
+        mobileToggle.classList.toggle('is-open', isOpen);
+        mobileToggle.setAttribute('aria-expanded', String(isOpen));
+        mobileDrawer.setAttribute('aria-hidden', String(!isOpen));
+      });
+
+      /* ==========================================================
+         4. CUSTOM CURSOR & MAGNETIC BUTTONS
+         ========================================================== */
+      if (isFinePointer && !prefersReducedMotion) {
+        document.body.classList.add('has-custom-cursor');
+        const dot = document.querySelector('.cursor-dot');
+        const ring = document.querySelector('.cursor-ring');
+        const label = document.querySelector('.cursor-label');
+
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+        let ringX = mouseX;
+        let ringY = mouseY;
+
+        window.addEventListener('mousemove', (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          dot.style.left = `${mouseX}px`;
+          dot.style.top = `${mouseY}px`;
+        }, { passive: true });
+
+        function renderCursor() {
+          ringX += (mouseX - ringX) * 0.16;
+          ringY += (mouseY - ringY) * 0.16;
+          ring.style.left = `${ringX}px`;
+          ring.style.top = `${ringY}px`;
+          requestAnimationFrame(renderCursor);
+        }
+        requestAnimationFrame(renderCursor);
+
+        document.querySelectorAll('a, button, [data-cursor]').forEach((el) => {
+          el.addEventListener('mouseenter', () => {
+            dot.classList.add('is-hover');
+            ring.classList.add('is-hover');
+            label.textContent = el.getAttribute('data-cursor') || '';
+          });
+          el.addEventListener('mouseleave', () => {
+            dot.classList.remove('is-hover');
+            ring.classList.remove('is-hover');
+            label.textContent = '';
+          });
+        });
+
+        // Magnetic buttons
+        document.querySelectorAll('.magnetic').forEach((btn) => {
+          btn.addEventListener('mousemove', (e) => {
+            const rect = btn.getBoundingClientRect();
+            const dx = e.clientX - (rect.left + rect.width / 2);
+            const dy = e.clientY - (rect.top + rect.height / 2);
+            btn.style.transform = `translate(${dx * 0.24}px, ${dy * 0.24}px)`;
+          });
+          btn.addEventListener('mouseleave', () => {
+            btn.style.transform = '';
+          });
+        });
+
+        // 3D Card Hover Tilt + Specular Spotlight
+        document.querySelectorAll('.tilt-card').forEach((card) => {
+          card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width;
+            const py = (e.clientY - rect.top) / rect.height;
+            card.style.setProperty('--mx', `${px * 100}%`);
+            card.style.setProperty('--my', `${py * 100}%`);
+            const rx = (0.5 - py) * 7;
+            const ry = (px - 0.5) * 9;
+            card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(6px)`;
+          });
+          card.addEventListener('mouseleave', () => {
+            card.style.transform = '';
+          });
+        });
+      }
+
+      /* ==========================================================
+         5. BOOK PDF PHASE FILTERING
+         ========================================================== */
+      const filterButtons = document.querySelectorAll('.filter-btn');
+      const bookCards = document.querySelectorAll('.book-card');
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+          filterButtons.forEach((b) => {
+            b.classList.toggle('is-active', b === btn);
+            b.setAttribute('aria-selected', String(b === btn));
+          });
+
+          const visible = [];
+          bookCards.forEach((card) => {
+            const match = filter === 'all' || card.getAttribute('data-category') === filter;
+            card.classList.toggle('is-hidden', !match);
+            if (match) visible.push(card);
+          });
+
+          if (window.gsap && !prefersReducedMotion) {
+            gsap.fromTo(
+              visible,
+              { opacity: 0, y: 18, scale: 0.97 },
+              { opacity: 1, y: 0, scale: 1, duration: 0.45, stagger: 0.04, ease: 'power3.out' }
+            );
+          }
+
+          if (window.ScrollTrigger) {
+            ScrollTrigger.refresh();
+          }
+        });
+      });
+
+      /* ==========================================================
+         6. SCROLL PROGRESS & CHAPTER ACTIVE STATE
+         ========================================================== */
+      const progressFill = document.getElementById('scroll-progress');
+      const chapterDots = document.querySelectorAll('.chapter-dot');
+      const sections = document.querySelectorAll('[data-section]');
+
+      function updateScrollUI() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100));
+        progressFill.style.width = `${pct}%`;
+
+        let activeId = 'hero';
+        const triggerPoint = scrollTop + window.innerHeight * 0.42;
+        sections.forEach((sec) => {
+          if (sec.offsetTop <= triggerPoint) {
+            activeId = sec.getAttribute('data-section');
+          }
+        });
+        chapterDots.forEach((dot) => {
+          dot.classList.toggle('is-active', dot.getAttribute('data-chapter') === activeId);
+        });
+      }
+
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+
+      /* ==========================================================
+         7. GSAP SCROLLTRIGGER REVEALS
+         ========================================================== */
+      if (window.gsap && window.ScrollTrigger && !prefersReducedMotion) {
+        gsap.registerPlugin(ScrollTrigger);
+
+        gsap.utils.toArray('.reveal-block').forEach((el) => {
+          gsap.from(el, {
+            y: 42,
+            opacity: 0,
+            duration: 0.9,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 88%',
+              once: true
+            }
+          });
+        });
+      }
+
+      /* ==========================================================
+         8. THREE.JS IMMERSIVE 3D COMPOSITION
+            "Bio-Sculptural Helix & Glass Astrolabe"
+         ========================================================== */
+      if (window.THREE) {
+        initThreeScene();
+      }
+
+      function initThreeScene() {
+        const canvas = document.getElementById('webgl-stage');
+        const renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: !isMobile,
+          alpha: true,
+          powerPreference: 'high-performance'
+        });
+
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.18;
+
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x0B0B0D, 0.045);
+
+        const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 0.15, isMobile ? 10.5 : 8.2);
+
+        // Procedural Studio Environment Map for rich reflections
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0x0B0B0D);
+
+        const envPanelGeo = new THREE.PlaneGeometry(10, 10);
+        const envOrangeMat = new THREE.MeshBasicMaterial({ color: 0xFB4C1E, side: THREE.DoubleSide });
+        const envCreamMat = new THREE.MeshBasicMaterial({ color: 0xFFF8EA, side: THREE.DoubleSide });
+        const envSandMat = new THREE.MeshBasicMaterial({ color: 0xE8DCC5, side: THREE.DoubleSide });
+
+        const p1 = new THREE.Mesh(envPanelGeo, envCreamMat);
+        p1.position.set(8, 6, 4);
+        p1.lookAt(0, 0, 0);
+        envScene.add(p1);
+
+        const p2 = new THREE.Mesh(envPanelGeo, envOrangeMat);
+        p2.position.set(-8, -3, 5);
+        p2.lookAt(0, 0, 0);
+        envScene.add(p2);
+
+        const p3 = new THREE.Mesh(envPanelGeo, envSandMat);
+        p3.position.set(0, 9, -6);
+        p3.lookAt(0, 0, 0);
+        envScene.add(p3);
+
+        const envRT = pmrem.fromScene(envScene, 0.04);
+        scene.environment = envRT.texture;
+        pmrem.dispose();
+
+        // Warm Cinematic Lighting
+        const ambientLight = new THREE.AmbientLight(0xFFF0E1, 0.38);
+        scene.add(ambientLight);
+
+        const keyLight = new THREE.DirectionalLight(0xFFF8EA, 2.2);
+        keyLight.position.set(5, 7, 6);
+        scene.add(keyLight);
+
+        const orangeRimLight = new THREE.PointLight(0xFB4C1E, 4.5, 22);
+        orangeRimLight.position.set(-4.5, 2.2, 3.5);
+        scene.add(orangeRimLight);
+
+        const deepOrangeLight = new THREE.PointLight(0xD93A0E, 3.2, 20);
+        deepOrangeLight.position.set(4.5, -3.5, 2.5);
+        scene.add(deepOrangeLight);
+
+        const peachFill = new THREE.PointLight(0xFFF0E1, 1.4, 18);
+        peachFill.position.set(0, 4, -5);
+        scene.add(peachFill);
+
+        // Master Sculpture Group
+        const sculpture = new THREE.Group();
+        sculpture.position.set(isMobile ? 0 : 1.55, isMobile ? 0.9 : 0.1, 0);
+        scene.add(sculpture);
+
+        // Materials
+        const darkMetalMat = new THREE.MeshStandardMaterial({
+          color: 0x17171C,
+          metalness: 0.92,
+          roughness: 0.22,
+          envMapIntensity: 1.4
+        });
+
+        const sandGoldMat = new THREE.MeshStandardMaterial({
+          color: 0xE8DCC5,
+          metalness: 0.88,
+          roughness: 0.2,
+          envMapIntensity: 1.35
+        });
+
+        const orangeCoreMat = new THREE.MeshStandardMaterial({
+          color: 0xFB4C1E,
+          emissive: 0xD93A0E,
+          emissiveIntensity: 1.35,
+          metalness: 0.35,
+          roughness: 0.22
+        });
+
+        const glassBioMat = new THREE.MeshPhysicalMaterial({
+          color: 0xFFF8EA,
+          metalness: 0.08,
+          roughness: 0.06,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.05,
+          reflectivity: 1.0,
+          transparent: true,
+          opacity: 0.42,
+          envMapIntensity: 1.8
+        });
+
+        // 1. Sculptural Double-Helix Lattice
+        const helixGroup = new THREE.Group();
+        sculpture.add(helixGroup);
+
+        const turns = 2.4;
+        const height = 5.4;
+        const radius = 1.08;
+        const segs = isMobile ? 70 : 120;
+
+        class HelixCurve extends THREE.Curve {
+          constructor(phase) {
+            super();
+            this.phase = phase;
+          }
+          getPoint(t) {
+            const angle = t * Math.PI * 2 * turns + this.phase;
+            const y = (t - 0.5) * height;
+            const r = radius * (0.88 + 0.16 * Math.sin(t * Math.PI));
+            return new THREE.Vector3(Math.cos(angle) * r, y, Math.sin(angle) * r);
+          }
+        }
+
+        const strandA = new THREE.TubeGeometry(new HelixCurve(0), segs, 0.055, isMobile ? 8 : 14, false);
+        const strandB = new THREE.TubeGeometry(new HelixCurve(Math.PI), segs, 0.055, isMobile ? 8 : 14, false);
+
+        const meshA = new THREE.Mesh(strandA, sandGoldMat);
+        const meshB = new THREE.Mesh(strandB, darkMetalMat);
+        helixGroup.add(meshA, meshB);
+
+        // Nucleotide Nodes & Bridges
+        const rungCount = isMobile ? 12 : 18;
+        const nodeGeo = new THREE.SphereGeometry(0.11, isMobile ? 12 : 20, isMobile ? 12 : 20);
+        const bridgeGeo = new THREE.CylinderGeometry(0.018, 0.018, 1, 8);
+
+        for (let i = 1; i < rungCount; i++) {
+          const t = i / rungCount;
+          const angle = t * Math.PI * 2 * turns;
+          const y = (t - 0.5) * height;
+          const r = radius * (0.88 + 0.16 * Math.sin(t * Math.PI));
+
+          const pA = new THREE.Vector3(Math.cos(angle) * r, y, Math.sin(angle) * r);
+          const pB = new THREE.Vector3(Math.cos(angle + Math.PI) * r, y, Math.sin(angle + Math.PI) * r);
+
+          const nodeA = new THREE.Mesh(nodeGeo, i % 2 === 0 ? orangeCoreMat : sandGoldMat);
+          nodeA.position.copy(pA);
+          helixGroup.add(nodeA);
+
+          const nodeB = new THREE.Mesh(nodeGeo, i % 3 === 0 ? orangeCoreMat : darkMetalMat);
+          nodeB.position.copy(pB);
+          helixGroup.add(nodeB);
+
+          const dist = pA.distanceTo(pB);
+          const bridge = new THREE.Mesh(bridgeGeo, glassBioMat);
+          bridge.position.copy(pA).lerp(pB, 0.5);
+          bridge.scale.set(1, dist, 1);
+          bridge.quaternion.setFromUnitVectors(
+            new THREE.Vector3(0, 1, 0),
+            pB.clone().sub(pA).normalize()
+          );
+          helixGroup.add(bridge);
+        }
+
+        // 2. Central Refractive Glass Bio-Sphere & Inner Nucleus
+        const outerSphereGeo = new THREE.SphereGeometry(0.95, isMobile ? 24 : 48, isMobile ? 24 : 48);
+        const outerSphere = new THREE.Mesh(outerSphereGeo, glassBioMat);
+        sculpture.add(outerSphere);
+
+        const innerCoreGeo = new THREE.IcosahedronGeometry(0.36, 1);
+        const innerCore = new THREE.Mesh(innerCoreGeo, orangeCoreMat);
+        sculpture.add(innerCore);
+
+        // 3. Precision Astrolabe Gyroscopic Rings
+        const ringsGroup = new THREE.Group();
+        sculpture.add(ringsGroup);
+
+        const ring1 = new THREE.Mesh(
+          new THREE.TorusGeometry(2.15, 0.022, 12, isMobile ? 64 : 120),
+          sandGoldMat
+        );
+        ring1.rotation.set(Math.PI * 0.35, Math.PI * 0.12, 0);
+        ringsGroup.add(ring1);
+
+        const ring2 = new THREE.Mesh(
+          new THREE.TorusGeometry(2.55, 0.015, 12, isMobile ? 64 : 120),
+          darkMetalMat
+        );
+        ring2.rotation.set(-Math.PI * 0.25, Math.PI * 0.4, 0.3);
+        ringsGroup.add(ring2);
+
+        const ring3 = new THREE.Mesh(
+          new THREE.TorusGeometry(1.75, 0.018, 12, isMobile ? 56 : 96),
+          orangeCoreMat
+        );
+        ring3.rotation.set(Math.PI * 0.55, -Math.PI * 0.2, 0.5);
+        ringsGroup.add(ring3);
+
+        // Floating Satellites (Micro Glass Spheres)
+        const satellites = [];
+        const satGeo = new THREE.SphereGeometry(0.16, isMobile ? 12 : 24, isMobile ? 12 : 24);
+        const satConfigs = [
+          { r: 2.15, speed: 0.65, offset: 0, mat: glassBioMat, yAmp: 0.4 },
+          { r: 2.55, speed: -0.45, offset: 2.1, mat: orangeCoreMat, yAmp: 0.6 },
+          { r: 1.9, speed: 0.52, offset: 4.2, mat: sandGoldMat, yAmp: 0.35 }
+        ];
+
+        satConfigs.forEach((cfg) => {
+          const mesh = new THREE.Mesh(satGeo, cfg.mat);
+          sculpture.add(mesh);
+          satellites.push({ mesh, ...cfg });
+        });
+
+        // 4. Molecular Particle Field
+        const particleCount = isMobile ? 140 : 460;
+        const pPositions = new Float32Array(particleCount * 3);
+        const pColors = new Float32Array(particleCount * 3);
+        const palette = [
+          new THREE.Color(0xFFF8EA),
+          new THREE.Color(0xFB4C1E),
+          new THREE.Color(0xE8DCC5)
+        ];
+
+        for (let i = 0; i < particleCount; i++) {
+          pPositions[i * 3] = (Math.random() - 0.5) * 20;
+          pPositions[i * 3 + 1] = (Math.random() - 0.5) * 16;
+          pPositions[i * 3 + 2] = (Math.random() - 0.5) * 12 - 2;
+          const col = palette[i % palette.length];
+          pColors[i * 3] = col.r;
+          pColors[i * 3 + 1] = col.g;
+          pColors[i * 3 + 2] = col.b;
+        }
+
+        const particleGeo = new THREE.BufferGeometry();
+        particleGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+        particleGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+
+        const particleMat = new THREE.PointsMaterial({
+          size: isMobile ? 0.05 : 0.042,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.72,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+
+        const particles = new THREE.Points(particleGeo, particleMat);
+        scene.add(particles);
+
+        // Mouse Parallax Tracking
+        const targetMouse = { x: 0, y: 0 };
+        const currentMouse = { x: 0, y: 0 };
+
+        if (isFinePointer) {
+          window.addEventListener('mousemove', (e) => {
+            targetMouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+            targetMouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+          }, { passive: true });
+        }
+
+        // Scroll-Driven Camera & Sculpture Morphing
+        const scrollState = {
+          camX: 0,
+          camY: 0.15,
+          camZ: isMobile ? 10.5 : 8.2,
+          sculpX: isMobile ? 0 : 1.65,
+          sculpY: isMobile ? 0.9 : 0.1,
+          sculpScale: isMobile ? 0.78 : 1.0,
+          helixRotY: 0,
+          ringSpread: 1
+        };
+
+        if (window.gsap && window.ScrollTrigger && !prefersReducedMotion) {
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: 'main',
+              start: 'top top',
+              end: 'bottom bottom',
+              scrub: 1.4
+            }
+          });
+
+          tl.to(scrollState, {
+            camX: -1.1,
+            camY: 0.25,
+            camZ: isMobile ? 9.5 : 7.0,
+            sculpX: isMobile ? 0 : -1.9,
+            sculpY: 0.1,
+            helixRotY: Math.PI * 1.1,
+            ringSpread: 1.18,
+            duration: 1
+          })
+          .to(scrollState, {
+            camX: 0.8,
+            camY: -0.35,
+            camZ: isMobile ? 11.2 : 8.8,
+            sculpX: isMobile ? 0 : 1.4,
+            sculpY: -0.2,
+            helixRotY: Math.PI * 2.2,
+            ringSpread: 1.32,
+            duration: 1
+          })
+          .to(scrollState, {
+            camX: 0,
+            camY: 0.65,
+            camZ: isMobile ? 11.8 : 9.8,
+            sculpX: 0,
+            sculpY: 0.55,
+            sculpScale: isMobile ? 0.72 : 0.92,
+            helixRotY: Math.PI * 3.1,
+            ringSpread: 1.42,
+            duration: 1
+          })
+          .to(scrollState, {
+            camX: -0.6,
+            camY: 0.1,
+            camZ: isMobile ? 9.8 : 7.4,
+            sculpX: isMobile ? 0 : 1.5,
+            sculpY: 0,
+            sculpScale: isMobile ? 0.8 : 1.02,
+            helixRotY: Math.PI * 4.0,
+            ringSpread: 1.15,
+            duration: 1
+          })
+          .to(scrollState, {
+            camX: 0,
+            camY: -0.35,
+            camZ: isMobile ? 8.6 : 6.4,
+            sculpX: 0,
+            sculpY: 0.15,
+            sculpScale: isMobile ? 0.88 : 1.15,
+            helixRotY: Math.PI * 5.0,
+            ringSpread: 1.05,
+            duration: 1
+          });
+        }
+
+        // Resize Handler
+        window.addEventListener('resize', () => {
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 768 ? 1.5 : 2));
+        });
+
+        // Animation Loop
+        const clock = new THREE.Clock();
+
+        function animate() {
+          requestAnimationFrame(animate);
+          const t = clock.getElapsedTime();
+
+          currentMouse.x += (targetMouse.x - currentMouse.x) * 0.05;
+          currentMouse.y += (targetMouse.y - currentMouse.y) * 0.05;
+
+          // Smooth Camera Positioning
+          camera.position.x = scrollState.camX + currentMouse.x * 0.55;
+          camera.position.y = scrollState.camY + currentMouse.y * 0.4;
+          camera.position.z = scrollState.camZ;
+          camera.lookAt(0, 0, 0);
+
+          // Sculpture Position & Breathing Motion
+          sculpture.position.x = scrollState.sculpX;
+          sculpture.position.y = scrollState.sculpY + Math.sin(t * 0.9) * 0.14;
+          sculpture.scale.setScalar(scrollState.sculpScale);
+
+          sculpture.rotation.y = currentMouse.x * 0.35;
+          sculpture.rotation.x = -currentMouse.y * 0.22;
+
+          // Helix & Core Rotation
+          helixGroup.rotation.y = t * 0.24 + scrollState.helixRotY;
+          helixGroup.rotation.z = Math.sin(t * 0.35) * 0.12;
+
+          innerCore.rotation.x = t * 0.5;
+          innerCore.rotation.y = t * 0.7;
+          const pulse = 1 + Math.sin(t * 2.2) * 0.08;
+          innerCore.scale.setScalar(pulse);
+
+          // Gyroscopic Rings
+          ringsGroup.scale.setScalar(scrollState.ringSpread);
+          ring1.rotation.z = t * 0.22;
+          ring2.rotation.x = -Math.PI * 0.25 + t * 0.18;
+          ring3.rotation.y = -Math.PI * 0.2 + t * 0.3;
+
+          // Satellites Orbit
+          satellites.forEach((s) => {
+            const ang = t * s.speed + s.offset;
+            s.mesh.position.set(
+              Math.cos(ang) * s.r,
+              Math.sin(ang * 1.4) * s.yAmp,
+              Math.sin(ang) * s.r
+            );
+          });
+
+          // Particle Drift
+          particles.rotation.y = t * 0.03 + currentMouse.x * 0.06;
+          particles.rotation.x = currentMouse.y * 0.04;
+
+          renderer.render(scene, camera);
+        }
+
+        animate();
+      }
+    });
+  </script>
+</body>
+</html>
