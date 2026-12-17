@@ -196,7 +196,7 @@ background:rgba(255,248,234,.06);border:1px solid rgba(255,248,234,.2);-webkit-b
 (function(){
   var ARROW='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg>';
   var DATA={books:[["Anatomy","https://topmate.io/teamxt/2378710"],["Physiology","https://topmate.io/teamxt/2378353"],["Biochemistry","https://topmate.io/teamxt/2378360"],["Pharmacology","https://peerseek.io/medico_coded/products/30lfxf/free-pharmacology-books-for-medical-students"],["PSM","https://peerseek.io/medico_coded/products/7xkcmh/free-psm-books-for-medical-students"],["FMT","https://peerseek.io/medico_coded/products/9hg2t3/free-fmt-books-for-medical-students"],["Ophthalmology","https://peerseek.io/medico_coded/products/Cnwgdt/free-ophthalmology-books-for-medical-students"],["ENT","https://peerseek.io/medico_coded/products/2pyk0m/free-ent-books-for-medical-students"]],
-  lec:[["FIRST YEAR MBBS LECTURES","http://simp.ly/p/lhv26r"],["SECOND YEAR MBBS LECTURES","http://simp.ly/p/Mv44tM"],["THIRD YEAR MBBS LECTURES","http://simp.ly/p/qcCklG"]]};
+  lec:[["FIRST YEAR MBBS LECTURES","1links.html"],["SECOND YEAR MBBS LECTURES","2links.html"],["THIRD YEAR MBBS LECTURES","3links.html"]]};
   var CLS={books:"card book",lec:"card lec"};
   Object.keys(DATA).forEach(function(k){var box=document.querySelector('[data-list="'+k+'"]');
     DATA[k].forEach(function(r){var a=document.createElement('a');a.className=CLS[k];a.href=r[1];a.target="_blank";a.rel="noopener";
