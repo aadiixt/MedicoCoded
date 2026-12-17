@@ -212,5 +212,13 @@ background:rgba(255,248,234,.06);border:1px solid rgba(255,248,234,.2);-webkit-b
   els.forEach(function(e){io.observe(e)});
 })();
 </script>
+ <script>
+// open the 3 year cards in your own repo pages (same tab)
+document.querySelectorAll('.lec').forEach(function(a,i){
+  a.href=['1links.html','2links.html','3links.html'][i];
+  a.removeAttribute('target');
+  a.removeAttribute('rel');
+});
+</script>
 </body>
 </html>
